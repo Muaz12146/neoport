@@ -1,0 +1,2523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Neoport — international bulk trading and commodity intelligence demo platform.">
+<title>Neoport — International Bulk Trading &amp; Commodity Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --blue:#2A22E6;
+  --blue-dark:#1B15B8;
+  --blue-soft:rgba(42,34,230,.1);
+  --ink:#0E0E14;
+  --ink-2:#1A1B24;
+  --muted:#5A5B68;
+  --line:#E2E0EE;
+  --line-dark:rgba(16,16,22,.14);
+  --lav:#ECEAF9;
+  --lav-2:#F4F3FC;
+  --paper:#FAFAFD;
+  --yellow:#FFD84A;
+  --white:#FFFFFF;
+  --green:#00A878;
+  --red:#E5484D;
+  --term-bg:#08090E;
+  --term-panel:#0F1118;
+  --term-panel-2:#0C0E15;
+  --term-border:#1E2130;
+  --term-text:#E8EAF2;
+  --term-muted:#7C829A;
+  --term-cyan:#4CC9F0;
+  --term-amber:#FFB703;
+  --up:#00D692;
+  --down:#FF5C66;
+  --display:'Space Grotesk',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --shadow-sm:0 1px 2px rgba(14,14,20,.05);
+  --shadow-md:0 10px 28px rgba(14,14,20,.08);
+  --shadow-lg:0 24px 60px rgba(14,14,20,.16);
+  --radius:10px;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--body);
+  color:var(--ink);
+  background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  line-height:1.45;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+::selection{background:var(--blue);color:#fff}
+
+/* ---------- scrollbars ---------- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(16,16,22,.16);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(16,16,22,.3);background-clip:content-box}
+#view-terminal ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);background-clip:content-box}
+
+/* ============ LOADING COVER ============ */
+#loader{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s cubic-bezier(.4,0,.2,1),visibility .5s}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(16,16,22,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(16,16,22,.035) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.loader-stage{position:relative;display:flex;align-items:center;gap:42px;padding:32px;flex-wrap:wrap;justify-content:center}
+.loader-wordmark{display:flex;align-items:center}
+.loader-wordmark svg{height:74px;width:auto;overflow:visible}
+.loader-stack-wrap{position:relative;width:196px;height:214px;overflow:hidden;padding-top:6px}
+.loader-stack-wrap::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(#fff 35%,rgba(255,255,255,0));z-index:5;pointer-events:none}
+.loader-stack{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:7px}
+.l-col{display:flex;flex-direction:column-reverse;gap:6px;width:44px}
+.l-block{width:44px;height:44px;border-radius:2px;position:relative;flex:none;display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.l-block::before,.l-block::after{content:"";position:absolute;inset:5px 10px;border-left:1px solid rgba(255,255,255,.26);border-right:1px solid rgba(255,255,255,.26)}
+.l-block .ribs{display:flex;gap:4px;width:100%;height:100%;align-items:center;justify-content:center}
+.l-block .ribs i{display:block;width:2px;height:24px;background:rgba(255,255,255,.32)}
+.l-block.dark{background:var(--ink)}
+.l-block.blue{background:var(--blue)}
+.l-block.lav{background:var(--lav)}
+.l-block.lav .ribs i{background:rgba(255,255,255,.85)}
+.l-block.lav::before,.l-block.lav::after{display:none}
+.l-block.drop-in{animation:blockDrop 2.2s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes blockDrop{
+  0%{transform:translateY(-58px);opacity:0}
+  10%{transform:translateY(-52px);opacity:1}
+  22%{transform:translateY(0);opacity:1}
+  78%{transform:translateY(0);opacity:1}
+  90%{transform:translateY(0);opacity:.65}
+  100%{transform:translateY(-58px);opacity:0}
+}
+.loader-meta{position:absolute;bottom:36px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.loader-bar{position:absolute;bottom:0;left:0;height:3px;background:var(--blue);width:0;animation:loadProgress 2.2s cubic-bezier(.25,1,.5,1) forwards}
+@keyframes loadProgress{0%{width:0}65%{width:72%}100%{width:100%}}
+.loader-skip{border:1px solid var(--line-dark);background:#fff;padding:7px 14px;border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.15s}
+.loader-skip:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ============ GLOBAL TOP BARS ============ */
+.util-bar{background:var(--ink);color:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.05em;padding:7px 24px;display:flex;align-items:center;gap:18px;overflow:hidden;white-space:nowrap}
+.util-dot{width:6px;height:6px;border-radius:50%;background:var(--yellow);display:inline-block;margin-right:6px;vertical-align:middle;animation:blink 2.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.util-bar .spacer{flex:1}
+.util-bar .u-item{opacity:.82}
+.util-bar .u-badge{background:var(--yellow);color:var(--ink);font-weight:700;padding:2px 6px;border-radius:3px;font-size:10px;letter-spacing:.08em}
+.site-header{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1440px;margin:0 auto;padding:0 24px;height:68px;display:flex;align-items:center;gap:22px}
+.brand-lockup{display:flex;align-items:center;gap:12px;cursor:pointer;flex:none;transition:opacity .15s}
+.brand-lockup:hover{opacity:.8}
+.brand-lockup svg{height:32px;width:auto;overflow:visible}
+.main-nav{display:flex;align-items:center;gap:4px;margin-left:6px}
+.nav-tab{border:0;background:transparent;padding:9px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+.nav-tab:hover{color:var(--ink);background:var(--lav-2)}
+.nav-tab.active{background:var(--ink);color:#fff}
+.nav-tab .tag-mini{font-family:var(--mono);font-size:9.5px;padding:2px 5px;border-radius:3px;background:rgba(42,34,230,.12);color:var(--blue);font-weight:700;letter-spacing:.04em}
+.nav-tab.active .tag-mini{background:var(--yellow);color:var(--ink)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.cmd-trigger{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;min-width:210px;justify-content:space-between;transition:.15s}
+.cmd-trigger:hover{border-color:var(--blue);color:var(--ink)}
+.cmd-trigger kbd{font-family:var(--mono);font-size:10.5px;background:#fff;border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;font-family:var(--body)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#242533}
+.btn-outline{border-color:var(--line-dark);background:#fff;color:var(--ink)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-yellow:hover{filter:brightness(.95)}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn-lg{padding:12px 20px;font-size:14px}
+.btn-block{width:100%}
+
+/* ============ PAGE SHELL ============ */
+.view{display:none}
+.view.active{display:block;animation:viewIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+.demo-strip{background:var(--lav);border-bottom:1px solid var(--line);padding:7px 24px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:600;margin:0 0 10px}
+.eyebrow.muted{color:var(--muted)}
+h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-.03em}
+.lede{color:var(--muted);font-size:15px;line-height:1.55;max-width:620px;margin:0}
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.badge-blue{background:var(--blue-soft);color:var(--blue)}
+.badge-yellow{background:var(--yellow);color:var(--ink)}
+.badge-ink{background:var(--ink);color:#fff}
+.badge-green{background:rgba(0,168,120,.12);color:var(--green)}
+.badge-red{background:rgba(229,72,77,.12);color:var(--red)}
+.badge-line{border:1px solid var(--line-dark);color:var(--muted);background:#fff}
+
+/* ============ MARKETPLACE ============ */
+.mk-editorial{padding:36px 0 24px;border-bottom:1px solid var(--line);background:#fff}
+.mk-top-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:end}
+.mk-editorial h1{font-size:clamp(32px,4vw,50px);line-height:1.02;font-weight:700;letter-spacing:-.04em}
+.mk-search-row{display:flex;gap:8px;margin-top:20px;max-width:680px}
+.mk-search-box{flex:1;display:flex;align-items:center;background:var(--paper);border:1px solid var(--line-dark);border-radius:9px;padding:0 12px;transition:.15s}
+.mk-search-box:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,34,230,.1)}
+.mk-search-box svg{flex:none;margin-right:8px;color:var(--muted)}
+.mk-search-box input{flex:1;border:0;background:transparent;padding:11px 0;font-size:14px;outline:none}
+.mk-quick-cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cat-pill{border:1px solid var(--line-dark);background:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.cat-pill:hover{border-color:var(--blue);color:var(--blue)}
+.cat-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mk-snapshot{border-left:1px solid var(--line);padding-left:26px}
+.snap-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;justify-content:space-between}
+.snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snap-cell{border:1px solid var(--line);background:var(--paper);padding:10px 12px;border-radius:8px;transition:.2s}
+.snap-cell:hover{border-color:var(--blue);background:#fff}
+.snap-cell .sc-name{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.snap-cell .sc-val{font-family:var(--mono);font-weight:700;font-size:14px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sc-chg{font-size:10.5px;font-weight:600}
+.sc-chg.up{color:var(--green)}.sc-chg.down{color:var(--red)}
+
+.mk-body{display:grid;grid-template-columns:250px 1fr;gap:24px;padding:24px 0 60px}
+.mk-filters{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;align-self:start;position:sticky;top:84px}
+.filter-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.filter-head h4{font-size:14px}
+.filter-reset{border:0;background:none;color:var(--blue);font-size:11.5px;font-weight:600;cursor:pointer}
+.filter-reset:hover{text-decoration:underline}
+.f-group{margin-bottom:15px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.f-group:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.f-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block}
+.f-opt{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;cursor:pointer;color:var(--ink)}
+.f-opt input{accent-color:var(--blue);margin:0}
+.f-select{width:100%;border:1px solid var(--line-dark);border-radius:6px;padding:7px 8px;background:#fff;font-size:12.5px;outline:none}
+.f-select:focus{border-color:var(--blue)}
+
+.mk-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.mk-count{font-size:13px;color:var(--muted)}
+.mk-count strong{color:var(--ink);font-family:var(--mono)}
+.mk-controls{display:flex;align-items:center;gap:10px}
+.mk-sort{border:1px solid var(--line-dark);border-radius:7px;padding:7px 10px;background:#fff;font-size:12.5px;font-weight:500;outline:none}
+.active-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.af-chip{background:var(--lav);color:var(--blue);font-family:var(--mono);font-size:10.5px;padding:4px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:6px}
+
+.prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prod-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;position:relative}
+.prod-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:rgba(42,34,230,.4)}
+.prod-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pc-media{position:relative;aspect-ratio:16/10;background:var(--lav);overflow:hidden}
+.pc-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.prod-card:hover .pc-media img{transform:scale(1.05)}
+.pc-media.fallback{background:linear-gradient(135deg,var(--ink),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--display);font-weight:700;font-size:15px;padding:16px;text-align:center}
+.pc-media.fallback::after{content:attr(data-label)}
+.pc-top-badges{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.pc-ver{background:var(--yellow);color:var(--ink);font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;padding:3px 6px;border-radius:3px}
+.pc-ver.std{background:rgba(255,255,255,.9);color:var(--muted)}
+.pc-demo{background:rgba(14,14,20,.78);color:#fff;font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.06em;padding:3px 5px;border-radius:3px}
+.pc-body{padding:13px 14px 14px;display:flex;flex-direction:column;flex:1}
+.pc-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.pc-title{font-family:var(--display);font-size:15.5px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-bottom:2px}
+.pc-var{font-size:12px;color:var(--muted);margin-bottom:10px}
+.pc-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.pc-price{font-family:var(--mono);font-weight:700;font-size:15px}
+.pc-price small{font-weight:500;font-size:11px;color:var(--muted)}
+.pc-ptype{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;padding:2px 5px;border:1px solid var(--line);border-radius:3px;color:var(--muted)}
+.pc-specs{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-bottom:12px;font-size:11px}
+.pc-specs span{display:block;color:var(--muted);font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.04em}
+.pc-specs b{font-weight:600;color:var(--ink);font-size:11.5px}
+.pc-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--muted);padding-top:8px;border-top:1px solid var(--line)}
+.pc-foot strong{color:var(--ink)}
+.mk-empty{grid-column:1/-1;text-align:center;padding:48px 20px;border:1px dashed var(--line-dark);border-radius:var(--radius);color:var(--muted)}
+
+/* ============ PRODUCT DETAIL OVERLAY ============ */
+.detail-overlay{position:fixed;inset:0;z-index:150;background:var(--paper);overflow-y:auto;display:none}
+.detail-overlay.open{display:block;animation:viewIn .25s cubic-bezier(.2,.8,.2,1)}
+.detail-topbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.detail-inner{max-width:1360px;margin:0 auto;padding:28px 24px 80px}
+.detail-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;margin-bottom:32px}
+.gallery-main{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;aspect-ratio:16/10;background:var(--lav);position:relative}
+.gallery-main img{width:100%;height:100%;object-fit:cover}
+.gallery-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.g-thumb{border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:16/10;cursor:pointer;background:var(--lav);padding:0;transition:.15s}
+.g-thumb:hover{border-color:var(--blue)}
+.g-thumb.active{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.g-thumb img{width:100%;height:100%;object-fit:cover}
+.detail-info h1{font-size:32px;line-height:1.08;margin-bottom:6px}
+.detail-sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.detail-price-box{background:var(--lav-2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:16px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.detail-price{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--ink)}
+.detail-price small{font-size:13px;font-weight:500;color:var(--muted)}
+.detail-cta-row{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+.trust-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tp-card{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}
+.tp-card .tp-num{font-family:var(--mono);font-size:9.5px;color:var(--blue);font-weight:700}
+.tp-card h4{font-size:12.5px;margin:4px 0 3px}
+.tp-card .tp-val{font-family:var(--mono);font-size:15px;font-weight:700}
+.tp-card p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.detail-sections{display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.panel h3{font-size:17px;margin-bottom:14px}
+.spec-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.spec-table td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spec-table td:first-child{color:var(--muted);width:42%;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.spec-table tr:last-child td{border-bottom:0}
+.cost-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.cost-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line-dark)}
+.cost-table td{padding:8px 0;border-bottom:1px solid var(--line)}
+.cost-table td:last-child,.cost-table th:last-child{text-align:right;font-family:var(--mono);font-weight:600}
+.cost-table tr.total td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;font-size:14px;padding-top:10px}
+.var-tag{font-family:var(--mono);font-size:9px;background:var(--lav);color:var(--blue);padding:1px 4px;border-radius:3px;margin-left:4px}
+.privacy-note{background:var(--ink);color:#fff;border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.5;margin-top:14px}
+.privacy-note strong{color:var(--yellow)}
+
+/* ============ RFQS ============ */
+.section-header{padding:36px 0 22px;border-bottom:1px solid var(--line);background:#fff}
+.section-header h1{font-size:clamp(28px,3.5vw,42px);margin-bottom:8px}
+.rfq-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
+.rfq-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding-bottom:60px}
+.rfq-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px;transition:.18s}
+.rfq-card:hover{box-shadow:var(--shadow-sm);border-color:rgba(42,34,230,.35)}
+.rfq-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rfq-card h3{font-size:17px;line-height:1.25}
+.rfq-buyer{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rfq-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.rfq-specs span{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;color:var(--muted)}
+.rfq-specs b{font-size:12.5px}
+.rfq-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px}
+
+/* ============ TERMINAL ============ */
+#view-terminal{background:var(--term-bg);color:var(--term-text);min-height:calc(100vh - 100px);font-family:var(--mono)}
+.term-top-strip{background:#05060a;border-bottom:1px solid var(--term-border);padding:7px 18px;display:flex;align-items:center;gap:18px;font-size:11px;overflow:hidden;white-space:nowrap}
+.term-live-pill{background:var(--red);color:#fff;font-weight:700;padding:2px 6px;border-radius:3px;font-size:10px;letter-spacing:.06em;animation:blink 1.8s infinite}
+.term-ticker-track{display:flex;gap:20px;align-items:center;overflow:hidden}
+.term-tick b{color:#fff}
+.term-tick .up{color:var(--up)}.term-tick .down{color:var(--down)}
+.term-layout{display:grid;grid-template-columns:270px 1fr 290px;gap:1px;background:var(--term-border);min-height:680px}
+.term-col{background:var(--term-panel);display:flex;flex-direction:column;min-width:0}
+.term-panel-head{padding:8px 12px;border-bottom:1px solid var(--term-border);display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--term-muted);background:var(--term-panel-2)}
+.term-panel-head strong{color:var(--term-amber);font-weight:600}
+.term-cmd-bar{padding:8px 12px;border-bottom:1px solid var(--term-border);display:flex;gap:6px;background:#090B11}
+.term-cmd-bar input{flex:1;background:#121522;border:1px solid var(--term-border);color:#fff;padding:5px 8px;border-radius:3px;font-family:var(--mono);font-size:11px;outline:none;min-width:0}
+.term-cmd-bar input:focus{border-color:var(--blue)}
+.term-cmd-bar button{background:var(--blue);border:0;color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;padding:5px 9px;border-radius:3px;cursor:pointer}
+.watch-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.045);cursor:pointer;font-size:11.5px;transition:background .15s}
+.watch-row:hover{background:rgba(255,255,255,.04)}
+.watch-row.active{background:rgba(42,34,230,.24);border-left:2px solid var(--term-amber);padding-left:10px}
+.watch-row .w-sym{font-weight:700;color:#fff;font-size:11.5px}
+.watch-row .w-desc{font-size:9.5px;color:var(--term-muted);margin-top:1px}
+.watch-row .w-px{text-align:right;font-weight:600}
+.watch-row .w-chg{text-align:right;font-size:10px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--term-muted)}
+.flash-up{animation:flashUp .7s}
+.flash-down{animation:flashDown .7s}
+@keyframes flashUp{0%{background:rgba(0,214,146,.28)}100%{background:transparent}}
+@keyframes flashDown{0%{background:rgba(255,92,102,.28)}100%{background:transparent}}
+.term-center-head{padding:10px 16px;border-bottom:1px solid var(--term-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--term-panel-2)}
+.term-sym-title{font-family:var(--display);font-size:18px;color:#fff;font-weight:700;letter-spacing:-.02em}
+.term-sym-sub{font-size:10.5px;color:var(--term-muted);margin-top:2px}
+.term-tf-btns{display:flex;gap:4px}
+.tf-btn{background:#131623;border:1px solid var(--term-border);color:var(--term-muted);font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:3px;cursor:pointer;transition:.15s}
+.tf-btn:hover{color:#fff;border-color:#2b3048}
+.tf-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.term-chart-wrap{padding:14px;position:relative;flex:1;min-height:340px}
+.term-chart-wrap canvas{display:block}
+.term-kpis{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--term-border);border-bottom:1px solid var(--term-border);background:var(--term-panel-2)}
+.term-kpi{padding:9px 12px;border-right:1px solid var(--term-border)}
+.term-kpi:last-child{border-right:0}
+.term-kpi span{display:block;font-size:9px;color:var(--term-muted);text-transform:uppercase;letter-spacing:.07em}
+.term-kpi b{font-size:14px;color:#fff}
+.term-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--term-border)}
+.term-subpanel{background:var(--term-panel);padding:12px 14px}
+.term-subpanel h4{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--term-amber);margin-bottom:10px;font-family:var(--mono);font-weight:600}
+.term-matrix{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;font-size:11px}
+.term-matrix .tm-h{color:var(--term-muted);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em}
+.term-news-item{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;line-height:1.4}
+.term-news-item:last-child{border-bottom:0}
+.term-news-item .tn-time{color:var(--term-cyan);margin-right:6px;font-size:10px}
+.term-news-item .tn-tag{background:#1C2033;color:var(--term-amber);padding:1px 4px;border-radius:2px;font-size:9px;margin-right:6px}
+.orderbook-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:4px 0;font-size:11px;border-bottom:1px solid rgba(255,255,255,.04);position:relative}
+.ob-bid{color:var(--up)}.ob-ask{color:var(--down)}
+.tape-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;font-size:10.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.term-foot-strip{padding:8px 18px;background:#05060a;border-top:1px solid var(--term-border);display:flex;justify-content:space-between;font-size:10px;color:var(--term-muted);gap:12px;flex-wrap:wrap}
+
+/* ============ TRADE HUB ============ */
+.th-layout{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:24px 0 60px}
+.order-list{display:flex;flex-direction:column;gap:10px}
+.order-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:.15s}
+.order-card:hover{border-color:var(--blue)}
+.order-card.active{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:var(--lav-2)}
+.order-card h4{font-size:14px;margin:5px 0 3px}
+.order-card .oc-meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;margin-top:8px}
+.stage-track{display:flex;gap:4px;margin-top:10px}
+.stage-seg{height:4px;flex:1;border-radius:2px;background:var(--line)}
+.stage-seg.done{background:var(--blue)}
+.stage-seg.current{background:var(--yellow)}
+.journey-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.j-step{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11.5px;background:#fff}
+.j-step.done{border-color:var(--blue);background:var(--lav-2)}
+.j-step.current{border-color:var(--ink);background:var(--ink);color:#fff}
+.j-step .js-num{font-family:var(--mono);font-size:9.5px;opacity:.7;margin-bottom:3px}
+.j-step b{display:block;font-size:12px}
+
+/* ============ LOGISTICS ============ */
+.log-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;padding:24px 0 60px}
+.map-panel{background:var(--ink);color:#fff;border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.map-svg-wrap{margin-top:12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:#0A0B12;padding:10px}
+.track-input-row{display:flex;gap:8px;margin-top:12px}
+.track-input-row input{flex:1;border:1px solid var(--line-dark);border-radius:8px;padding:9px 12px;font-family:var(--mono);font-size:12.5px;outline:none;background:#fff;color:var(--ink);min-width:0}
+.track-input-row input:focus{border-color:var(--blue)}
+.shipment-list{display:flex;flex-direction:column;gap:10px}
+.ship-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:.15s}
+.ship-card:hover{border-color:var(--blue)}
+.ship-card.active{border-color:var(--blue);background:var(--lav-2)}
+.ship-card .sc-id{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.ship-card h4{font-size:14px;margin:4px 0}
+.ship-card .sc-route{font-size:12px;color:var(--muted)}
+.progress{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.progress > i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .5s}
+.timeline{list-style:none;margin:14px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--line);margin-left:6px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--line);border:2px solid #fff}
+.timeline li.done::before{background:var(--blue)}
+.timeline li.done{border-left-color:var(--blue)}
+.timeline li.current::before{background:var(--yellow);box-shadow:0 0 0 3px rgba(255,216,74,.3)}
+.tl-time{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.tl-title{font-weight:600;font-size:13px;margin:2px 0}
+
+/* ============ INTELLIGENCE ============ */
+.intel-hero{background:var(--ink);color:#fff;border-radius:14px;padding:32px;margin:24px 0;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:end}
+.intel-hero h2{font-size:32px;line-height:1.1;margin:8px 0 12px}
+.intel-hero p{color:rgba(255,255,255,.72);font-size:14px;line-height:1.55;margin:0}
+.intel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:50px}
+.intel-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;transition:.18s}
+.intel-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.intel-card h3{font-size:18px;line-height:1.25;margin:8px 0}
+.intel-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 14px}
+.intel-card .ic-meta{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.intel-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:12.5px;margin-bottom:40px}
+.intel-table th{background:var(--lav);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:10px 12px}
+.intel-table td{padding:10px 12px;border-top:1px solid var(--line)}
+
+/* ============ ACCOUNT ============ */
+.acc-layout{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:24px 0 60px}
+.acc-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.supplier-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.supplier-row:last-child{border-bottom:0}
+.supplier-row .sr-id{font-family:var(--mono);font-weight:700;font-size:12.5px}
+.supplier-row .sr-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ============ MODALS, PALETTE & TOAST ============ */
+.modal-back{position:fixed;inset:0;z-index:300;background:rgba(14,14,20,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-back.open{display:flex;animation:fadeIn .18s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:12px;max-width:520px;width:100%;padding:24px;border:1px solid var(--line);box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal h3{font-size:20px;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.form-field{margin-bottom:12px}
+.form-field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.form-field input,.form-field select,.form-field textarea{width:100%;border:1px solid var(--line-dark);border-radius:7px;padding:9px 10px;font-size:13px;background:#fff;outline:none;transition:.15s}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,34,230,.1)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:400;max-width:90vw;box-shadow:var(--shadow-lg);border-left:3px solid var(--yellow)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* command palette */
+.palette-back{position:fixed;inset:0;z-index:320;background:rgba(14,14,20,.5);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:12vh 20px 20px}
+.palette-back.open{display:flex;animation:fadeIn .15s}
+.palette{background:#fff;border-radius:12px;width:100%;max-width:620px;border:1px solid var(--line);box-shadow:var(--shadow-lg);overflow:hidden}
+.palette-input{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.palette-input input{flex:1;border:0;outline:none;font-size:15px;background:transparent}
+.palette-input kbd{font-family:var(--mono);font-size:10px;background:var(--paper);border:1px solid var(--line);padding:2px 6px;border-radius:4px;color:var(--muted)}
+.palette-list{max-height:52vh;overflow-y:auto;padding:6px}
+.palette-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.palette-item:hover,.palette-item.sel{background:var(--lav-2)}
+.palette-item .pi-ico{width:26px;height:26px;border-radius:6px;background:var(--lav);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--blue);font-weight:700;flex:none}
+.palette-item .pi-sub{font-size:11px;color:var(--muted)}
+.palette-empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+
+@media(max-width:1100px){
+  .mk-top-grid,.detail-grid,.detail-sections,.th-layout,.log-layout,.intel-hero,.acc-layout{grid-template-columns:1fr}
+  .mk-body{grid-template-columns:1fr}
+  .mk-filters{position:static;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .filter-head{grid-column:1/-1}
+  .prod-grid{grid-template-columns:repeat(2,1fr)}
+  .term-layout{grid-template-columns:1fr}
+  .term-col.side-left,.term-col.side-right{border-top:1px solid var(--term-border)}
+  .intel-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+  .header-inner{height:auto;padding:10px 16px;flex-wrap:wrap}
+  .main-nav{order:3;width:100%;overflow-x:auto;padding-bottom:4px}
+  .cmd-trigger{display:none}
+  .prod-grid,.rfq-grid,.intel-grid{grid-template-columns:1fr}
+  .mk-snapshot{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
+  .trust-pillars,.journey-steps{grid-template-columns:1fr 1fr}
+  .term-kpis{grid-template-columns:repeat(2,1fr)}
+  .term-bottom-grid{grid-template-columns:1fr}
+  .detail-topbar{flex-wrap:wrap}
+  .loader-meta{padding:0 16px;font-size:9.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOADING COVER ================= -->
+<div id="loader">
+  <div class="loader-grid-bg"></div>
+  <div class="loader-stage">
+    <div class="loader-wordmark" aria-label="Neoport">
+      <svg viewBox="0 0 370 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 66V14L52 66V14" stroke="#2A22E6" stroke-width="14" stroke-linejoin="miter"/>
+        <text x="70" y="64" font-family="'Space Grotesk',sans-serif" font-weight="700" font-size="68" letter-spacing="-3.5" fill="#2A22E6">eoport</text>
+      </svg>
+    </div>
+    <div class="loader-stack-wrap" aria-hidden="true">
+      <div class="loader-stack">
+        <div class="l-col"><div class="l-block blue"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="l-col">
+          <div class="l-block lav"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="l-block lav"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="l-col">
+          <div class="l-block dark"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="l-block dark"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="l-block dark"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="l-col">
+          <div class="l-block blue"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="l-block blue"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="l-block blue"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="l-block blue drop-in"><div class="ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="loader-meta">
+    <span>INITIALIZING NEOPORT MARKETPLACE · SIMULATED ENVIRONMENT</span>
+    <button class="loader-skip" onclick="dismissLoader()">Skip intro →</button>
+  </div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- ================= UTILITY STRIP ================= -->
+<div class="util-bar">
+  <span class="u-badge">DEMO DATA</span>
+  <span class="u-item"><span class="util-dot"></span>SIMULATED MARKET ENVIRONMENT — NO LIVE TRANSACTIONS</span>
+  <span class="spacer"></span>
+  <span class="u-item" id="utilClock">UTC 12:00:00</span>
+  <span class="u-item">54 DEMO LISTINGS · 4 CATEGORIES · ANONYMOUS SUPPLIERS</span>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-lockup" onclick="replayLoader()" title="Replay Neoport intro">
+      <svg viewBox="0 0 360 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 64V14L46 64V14" stroke="#2A22E6" stroke-width="13" stroke-linejoin="miter"/>
+        <text x="62" y="62" font-family="'Space Grotesk',sans-serif" font-weight="700" font-size="60" letter-spacing="-3" fill="#2A22E6">eoport</text>
+      </svg>
+    </div>
+    <nav class="main-nav" id="mainNav" aria-label="Primary">
+      <button class="nav-tab active" data-tab="marketplace">Marketplace</button>
+      <button class="nav-tab" data-tab="rfqs">Buyer Requirements</button>
+      <button class="nav-tab" data-tab="terminal">Neoport Terminal <span class="tag-mini">SIM</span></button>
+      <button class="nav-tab" data-tab="tradehub">Trade Hub</button>
+      <button class="nav-tab" data-tab="logistics">Logistics</button>
+      <button class="nav-tab" data-tab="intelligence">Intelligence</button>
+      <button class="nav-tab" data-tab="account">Account</button>
+    </nav>
+    <div class="header-right">
+      <button class="cmd-trigger" onclick="openPalette()">
+        <span>Search 54 demo listings…</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <button class="btn btn-primary" onclick="switchTab('rfqs');openPostRfqModal()">+ Post Requirement</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= VIEW 1: MARKETPLACE ================= -->
+<section id="view-marketplace" class="view active">
+  <div class="demo-strip">
+    <span>MARKETPLACE · ILLUSTRATIVE CATALOGUE · SUPPLIER IDENTITIES MASKED (#NP-XXXX)</span>
+    <span>54 LOT LISTINGS</span>
+  </div>
+  <div class="mk-editorial">
+    <div class="page-wrap mk-top-grid">
+      <div>
+        <p class="eyebrow">INTERNATIONAL B2B BULK MARKETPLACE · DEMO ENVIRONMENT</p>
+        <h1>Verified bulk supply,<br>written in exact terms.</h1>
+        <p class="lede" style="margin-top:12px">Agriculture, Leather, Energy and RMG — structured specifications, anonymous verified suppliers, and itemised landed costs.</p>
+        <div class="mk-search-row">
+          <div class="mk-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="mkSearchInput" type="text" placeholder="Search 54 lots: basmati rice, wet blue, EN590, yarn 30s…" autocomplete="off">
+          </div>
+          <button class="btn btn-primary btn-lg" onclick="applyMarketFilters()">Search</button>
+        </div>
+        <div class="mk-quick-cats" id="mkQuickCats"></div>
+      </div>
+      <div class="mk-snapshot">
+        <div class="snap-title"><span>BENCHMARK SNAPSHOT (SIMULATED)</span><span>LIVE DEMO</span></div>
+        <div class="snap-grid" id="mkSnapshot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap mk-body">
+    <aside class="mk-filters">
+      <div class="filter-head">
+        <h4>Refine Lots</h4>
+        <button class="filter-reset" onclick="resetFilters()">Reset all</button>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Category</span>
+        <div id="fCategories"></div>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Country of Origin</span>
+        <select id="fCountry" class="f-select" onchange="applyMarketFilters()"></select>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Price Type</span>
+        <select id="fPriceType" class="f-select" onchange="applyMarketFilters()">
+          <option value="">All price types</option>
+          <option value="fixed">Fixed price</option>
+          <option value="negotiable">Negotiable</option>
+          <option value="request">Price on request / RFQ</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Incoterm</span>
+        <select id="fIncoterm" class="f-select" onchange="applyMarketFilters()">
+          <option value="">All Incoterms</option>
+          <option value="FOB">FOB</option>
+          <option value="CIF">CIF</option>
+          <option value="CFR">CFR</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Supplier Verification</span>
+        <label class="f-opt"><input type="checkbox" id="fVerifiedOnly" onchange="applyMarketFilters()"> Verified suppliers only</label>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Grade Class</span>
+        <select id="fGrade" class="f-select" onchange="applyMarketFilters()">
+          <option value="">All grades</option>
+          <option value="Grade A">Grade A / Premium</option>
+          <option value="Grade B">Grade B / Standard</option>
+          <option value="Export">Export Grade</option>
+        </select>
+      </div>
+    </aside>
+
+    <div>
+      <div class="mk-toolbar">
+        <div class="mk-count" id="mkCount">Showing <strong>54</strong> of 54 demo lots</div>
+        <div class="mk-controls">
+          <select id="mkSort" class="mk-sort" onchange="applyMarketFilters()">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="moq">MOQ: Lowest first</option>
+            <option value="verified">Verified suppliers first</option>
+          </select>
+        </div>
+      </div>
+      <div class="active-filters" id="activeFilters"></div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIEW 2: RFQS ================= -->
+<section id="view-rfqs" class="view">
+  <div class="demo-strip">
+    <span>BUYER REQUIREMENTS / RFQS · ANONYMOUS BUYER IDENTITIES · SIMULATED RESPONSES</span>
+    <span>DEMO BOARD</span>
+  </div>
+  <div class="section-header">
+    <div class="page-wrap">
+      <p class="eyebrow">DEMAND SIDE · OPEN REQUIREMENTS</p>
+      <h1>Buyer requirements</h1>
+      <p class="lede">Structured bulk procurement requests from verified business accounts. Respond with an indicative offer inside Neoport without exposing direct contact details.</p>
+    </div>
+  </div>
+  <div class="page-wrap">
+    <div class="rfq-toolbar">
+      <div class="mk-quick-cats" id="rfqCatPills"></div>
+      <button class="btn btn-primary" onclick="openPostRfqModal()">+ Publish Requirement</button>
+    </div>
+    <div class="rfq-grid" id="rfqGrid"></div>
+  </div>
+</section>
+
+<!-- ================= VIEW 3: NEOPORT TERMINAL ================= -->
+<section id="view-terminal" class="view">
+  <div class="term-top-strip">
+    <span class="term-live-pill">SIM FEED</span>
+    <span style="color:var(--term-muted)">NEOPORT TERMINAL · INSTITUTIONAL DEMO · NOT LIVE MARKET DATA</span>
+    <div class="term-ticker-track" id="termTicker"></div>
+  </div>
+  <div class="term-layout">
+    <div class="term-col side-left">
+      <div class="term-panel-head"><span>WATCHLIST</span><strong id="termClock">UTC 00:00</strong></div>
+      <div class="term-cmd-bar">
+        <input id="termCmdInput" placeholder="GO RICE · COAL · YARN" onkeydown="if(event.key==='Enter')executeTermCmd()">
+        <button onclick="executeTermCmd()">GO</button>
+      </div>
+      <div id="termWatchlist"></div>
+    </div>
+
+    <div class="term-col">
+      <div class="term-center-head">
+        <div>
+          <div class="term-sym-title" id="termSymTitle">BASMATI 1121 — AGRI BENCHMARK</div>
+          <div class="term-sym-sub" id="termSymSub">Origin: India · Unit: USD/MT · Simulated order-book depth</div>
+        </div>
+        <div class="term-tf-btns">
+          <button class="tf-btn active" data-tf="1D" onclick="setTermTimeframe('1D',this)">1D</button>
+          <button class="tf-btn" data-tf="1W" onclick="setTermTimeframe('1W',this)">1W</button>
+          <button class="tf-btn" data-tf="1M" onclick="setTermTimeframe('1M',this)">1M</button>
+          <button class="tf-btn" data-tf="1Y" onclick="setTermTimeframe('1Y',this)">1Y</button>
+        </div>
+      </div>
+      <div class="term-kpis" id="termKpis"></div>
+      <div class="term-chart-wrap" id="termChartWrap"></div>
+      <div class="term-bottom-grid">
+        <div class="term-subpanel">
+          <h4>FREIGHT &amp; INCOTERM INDICES (SIMULATED)</h4>
+          <div class="term-matrix" id="termFreight"></div>
+        </div>
+        <div class="term-subpanel">
+          <h4>CUSTOMS, FX &amp; MACRO CONTEXT (SIMULATED)</h4>
+          <div class="term-matrix" id="termMacro"></div>
+        </div>
+      </div>
+      <div class="term-foot-strip">
+        <span>F1 HELP · F2 MARKET · F3 WATCH · F4 CHART · ESC EXIT</span>
+        <span>ALL VALUES SIMULATED FOR DEMONSTRATION</span>
+      </div>
+    </div>
+
+    <div class="term-col side-right">
+      <div class="term-panel-head"><span>DEPTH / ORDER BOOK</span><strong>L2 DEMO</strong></div>
+      <div style="padding:10px 12px" id="termOrderbook"></div>
+      <div class="term-panel-head" style="border-top:1px solid var(--term-border)"><span>TIME &amp; SALES TAPE</span><strong>SIM</strong></div>
+      <div style="padding:8px 12px" id="termTape"></div>
+      <div class="term-panel-head" style="border-top:1px solid var(--term-border)"><span>NEWS WIRE</span><strong>DEMO</strong></div>
+      <div style="padding:8px 12px" id="termNews"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIEW 4: TRADE HUB ================= -->
+<section id="view-tradehub" class="view">
+  <div class="demo-strip">
+    <span>TRADE HUB / ORDERS · UNIFIED BUY &amp; SELL ACCOUNT · ILLUSTRATIVE JOURNEYS</span>
+    <span>NO HIDDEN FEES MODEL</span>
+  </div>
+  <div class="section-header">
+    <div class="page-wrap">
+      <p class="eyebrow">UNIFIED BUSINESS ACCOUNT · ACTIVE JOURNEYS</p>
+      <h1>Trade Hub</h1>
+      <p class="lede">Follow bulk transactions from inquiry to delivery. Every stage, document and cost line is transparent — simulated here for demonstration.</p>
+    </div>
+  </div>
+  <div class="page-wrap th-layout">
+    <div><div class="order-list" id="orderList"></div></div>
+    <div id="orderDetail"></div>
+  </div>
+</section>
+
+<!-- ================= VIEW 5: LOGISTICS ================= -->
+<section id="view-logistics" class="view">
+  <div class="demo-strip">
+    <span>LOGISTICS &amp; TRACKING · SIMULATED CORRIDORS · NO LIVE AIS OR CARRIER INTEGRATION</span>
+    <span>DEMO TELEMETRY</span>
+  </div>
+  <div class="section-header">
+    <div class="page-wrap">
+      <p class="eyebrow">PORT TO PORT · CONTAINER &amp; BULK TELEMETRY</p>
+      <h1>Logistics &amp; tracking</h1>
+      <p class="lede">Illustrative shipment corridors, port milestones and container status. Exact warehouse addresses remain private until authorised stages.</p>
+    </div>
+  </div>
+  <div class="page-wrap log-layout">
+    <div>
+      <div class="map-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <div class="eyebrow" style="color:var(--yellow);margin-bottom:4px">GLOBAL CORRIDOR MAP · DEMO</div>
+            <h3 style="font-size:20px;color:#fff" id="mapTitle">Chattogram → Rotterdam · NP-CNT-884120</h3>
+          </div>
+          <span class="badge badge-yellow">SIMULATED ROUTE</span>
+        </div>
+        <div class="map-svg-wrap">
+          <svg viewBox="0 0 900 360" width="100%" height="auto" style="display:block" role="img" aria-label="Simulated shipping corridor map">
+            <defs>
+              <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,.1)"/>
+              </pattern>
+            </defs>
+            <rect width="900" height="360" fill="#0A0B12"/>
+            <rect width="900" height="360" fill="url(#dots)"/>
+            <path d="M90 90 L240 70 L280 140 L220 210 L120 190 Z" fill="#131626" stroke="rgba(255,255,255,.12)"/>
+            <path d="M380 80 L520 70 L560 130 L500 190 L400 170 Z" fill="#131626" stroke="rgba(255,255,255,.12)"/>
+            <path d="M600 60 L790 70 L810 150 L740 210 L620 180 Z" fill="#131626" stroke="rgba(255,255,255,.12)"/>
+            <path d="M470 210 L580 200 L610 280 L520 320 L460 270 Z" fill="#131626" stroke="rgba(255,255,255,.12)"/>
+            <path id="routePath" d="M625 230 C 560 190, 500 170, 430 150 C 370 132, 330 110, 260 120" fill="none" stroke="#FFD84A" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/>
+            <circle cx="625" cy="230" r="6" fill="#2A22E6" stroke="#fff" stroke-width="2"/>
+            <circle cx="260" cy="120" r="6" fill="#FFD84A" stroke="#0A0B12" stroke-width="2"/>
+            <text x="638" y="236" fill="#fff" font-family="JetBrains Mono" font-size="11" id="mapOriginLabel">Chattogram (BD)</text>
+            <text x="155" y="112" fill="#FFD84A" font-family="JetBrains Mono" font-size="11" id="mapDestLabel">Rotterdam (NL)</text>
+            <circle r="5" fill="#4CC9F0">
+              <animateMotion dur="7s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#routePath"/>
+              </animateMotion>
+            </circle>
+            <text x="20" y="340" fill="#7C829A" font-family="JetBrains Mono" font-size="10">SIMULATED GEOMETRIC CORRIDOR · NOT FOR NAVIGATION</text>
+          </svg>
+        </div>
+        <div class="track-input-row">
+          <input id="trackInput" placeholder="Enter demo container / BL: NP-CNT-884120 or NP-BL-44109">
+          <button class="btn btn-yellow" onclick="trackContainer()">Track</button>
+        </div>
+      </div>
+    </div>
+    <div><div class="shipment-list" id="shipmentList"></div></div>
+  </div>
+</section>
+
+<!-- ================= VIEW 6: INTELLIGENCE ================= -->
+<section id="view-intelligence" class="view">
+  <div class="demo-strip">
+    <span>INTELLIGENCE / RESEARCH · EDITORIAL DEMO BRIEFS · NOT INVESTMENT ADVICE</span>
+    <span>NEOPORT RESEARCH</span>
+  </div>
+  <div class="page-wrap">
+    <div class="intel-hero">
+      <div>
+        <p class="eyebrow" style="color:var(--yellow)">FEATURED BRIEFING · ISSUE 04</p>
+        <h2>Why anonymous supplier identity is a B2B infrastructure decision, not a privacy setting.</h2>
+        <p>Open directories create arbitrage leaks. Neoport keeps discovery, verification and transaction history inside one rail so buyers evaluate capability rather than sales pressure.</p>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,.16);padding-left:20px">
+        <div class="mono" style="font-size:10.5px;color:var(--term-cyan);margin-bottom:6px">KEY BENCHMARKS (DEMO)</div>
+        <div class="mono" style="font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.85)">
+          <div>Agri moisture tolerance: 12–14%</div>
+          <div>Wet blue thickness: 1.2–1.4 mm</div>
+          <div>Thermal coal spec: 5500 NAR</div>
+          <div>Cotton yarn count: 30s combed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="intel-grid" id="intelGrid"></div>
+
+    <h3 style="font-size:22px;margin-bottom:12px">Incoterm &amp; Document Matrix</h3>
+    <table class="intel-table">
+      <thead>
+        <tr><th>Incoterm</th><th>Cost split</th><th>Risk transfer</th><th>Typical bulk use</th><th>Demo note</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>FOB</strong></td><td>Seller loads on vessel</td><td>At ship rail</td><td>Coal, grain, yarn</td><td>Buyer arranges freight</td></tr>
+        <tr><td><strong>CIF</strong></td><td>Seller pays freight + insurance</td><td>At destination port</td><td>Containerised RMG, leather</td><td>Landed estimate shown in Trade Hub</td></tr>
+        <tr><td><strong>CFR</strong></td><td>Seller pays freight</td><td>At destination port</td><td>Refined fuels, pellets</td><td>Insurance separate</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= VIEW 7: ACCOUNT ================= -->
+<section id="view-account" class="view">
+  <div class="demo-strip">
+    <span>UNIFIED BUSINESS ACCOUNT · SIMULATED PROFILE · NO REAL AUTHENTICATION</span>
+    <span>DEMO SESSION</span>
+  </div>
+  <div class="section-header">
+    <div class="page-wrap">
+      <p class="eyebrow">SINGLE BUSINESS ACCOUNT — BOTH BUYING &amp; SELLING</p>
+      <h1>Account &amp; supplier registry</h1>
+      <p class="lede">One account can publish requirements and list inventory. Supplier identities remain masked as Neoport-issued codes across the public marketplace.</p>
+    </div>
+  </div>
+  <div class="page-wrap acc-layout">
+    <div class="acc-card">
+      <div class="badge badge-blue" style="margin-bottom:8px">VERIFIED BUSINESS ACCOUNT · DEMO</div>
+      <h3 style="font-size:20px;margin-bottom:4px">Meridian Global Trading</h3>
+      <div class="mono" style="font-size:11.5px;color:var(--muted);margin-bottom:14px">Account ID: #NB-8842 · Region: Singapore / Rotterdam</div>
+      <table class="spec-table">
+        <tr><td>Verification tier</td><td>Tier 2 (Illustrative)</td></tr>
+        <tr><td>Unified role</td><td>Buyer + Seller enabled</td></tr>
+        <tr><td>Active RFQs</td><td>2 demo requirements</td></tr>
+        <tr><td>Watchlist</td><td>4 commodities</td></tr>
+        <tr><td>Demo status</td><td>Simulated environment</td></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-dark btn-sm" onclick="replayLoader()">Replay intro</button>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('terminal')">Open Terminal</button>
+      </div>
+    </div>
+    <div>
+      <div class="acc-card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap">
+          <h3 style="font-size:18px">Anonymous supplier registry</h3>
+          <span class="badge badge-line">MASKED PUBLIC IDENTITIES</span>
+        </div>
+        <div id="supplierRegistry"></div>
+      </div>
+      <div class="acc-card">
+        <h3 style="font-size:18px;margin-bottom:10px">Recent simulated inquiries</h3>
+        <table class="spec-table" id="inquiryHistory"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRODUCT DETAIL OVERLAY ================= -->
+<div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Product detail">
+  <div class="detail-topbar">
+    <button class="btn btn-outline btn-sm" onclick="closeDetail()">← Back to marketplace</button>
+    <span class="mono" style="font-size:11px;color:var(--muted)">PRODUCT DETAIL · DEMO DATA · ANONYMOUS SUPPLIER</span>
+    <button class="btn btn-primary btn-sm" onclick="openInquiryModal()">Inquire / Request Quote</button>
+  </div>
+  <div class="detail-inner" id="detailInner"></div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-back" id="modalBack" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- ================= COMMAND PALETTE ================= -->
+<div class="palette-back" id="paletteBack" onclick="if(event.target===this)closePalette()">
+  <div class="palette">
+    <div class="palette-input">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="paletteInput" placeholder="Jump to a lot, page or action…" autocomplete="off" oninput="renderPalette()" onkeydown="paletteKey(event)">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="palette-list" id="paletteList"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   NEOPORT — SINGLE-FILE DEMO PLATFORM
+   All data, terminal ticks, orders, RFQs and logistics are simulated.
+   ============================================================ */
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const fmt = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const money = n => '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+/* ---------- loader ---------- */
+function dismissLoader() {
+  const l = $('#loader');
+  if (l) l.classList.add('done');
+}
+function replayLoader() {
+  const l = $('#loader');
+  if (!l) return;
+  l.classList.remove('done');
+  setTimeout(() => l.classList.add('done'), 2200);
+}
+setTimeout(dismissLoader, 2400);
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ---------- modal ---------- */
+function openModal(html) {
+  $('#modalContent').innerHTML = html;
+  $('#modalBack').classList.add('open');
+}
+function closeModal() {
+  $('#modalBack').classList.remove('open');
+}
+
+/* ============================================================
+   DEMO DATA
+   ============================================================ */
+const IMG_MAP = {
+  rice:'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&q=70',
+  wheat:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=900&q=70',
+  maize:'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=900&q=70',
+  pulses:'https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?auto=format&fit=crop&w=900&q=70',
+  oil:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=70',
+  sugar:'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=900&q=70',
+  spice:'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=70',
+  leather:'https://images.unsplash.com/photo-1473188588951-666fce8e7c68?auto=format&fit=crop&w=900&q=70',
+  leather2:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=70',
+  hides:'https://images.unsplash.com/photo-1524293581917-878a6d017c71?auto=format&fit=crop&w=900&q=70',
+  fuel:'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=70',
+  coal:'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=70',
+  gas:'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=70',
+  biomass:'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=900&q=70',
+  yarn:'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=70',
+  fabric:'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=70',
+  garment:'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=900&q=70',
+  denim:'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=70'
+};
+
+const RAW_PRODUCTS = [
+  // AGRICULTURE (15)
+  ['ag01','Agriculture','Basmati Rice 1121','Extra-long grain, aged 12 months','India','Kandla','1,200 MT','25 MT','$1,180','/MT','fixed','Export Grade A','18–24 days','FOB','NP-1048',1,'Moisture ≤ 12.5%','50 kg PP / Jute','rice'],
+  ['ag02','Agriculture','IR64 Long Grain Rice','Parboiled 5% broken','Vietnam','Ho Chi Minh','4,500 MT','100 MT','$540','/MT','negotiable','Grade B','14–20 days','FOB','NP-1102',1,'Broken ≤ 5%','50 kg PP','rice'],
+  ['ag03','Agriculture','Milling Wheat Grade 2','11.5% protein, test weight 78','Ukraine','Odesa','8,000 MT','500 MT','$268','/MT','negotiable','Grade 2','14–20 days','CIF','NP-0932',1,'Protein 11.5%','Bulk / 1 MT bags','wheat'],
+  ['ag04','Agriculture','Feed Maize Yellow','Grade 2, aflatoxin controlled','Brazil','Santos','12,000 MT','1,000 MT','','','request','Feed Grade','21–28 days','FOB','NP-1177',1,'Moisture ≤ 14%','Bulk','maize'],
+  ['ag05','Agriculture','Kabuli Chickpeas 42/44','Machine cleaned, sortex','Canada','Vancouver','900 MT','40 MT','$1,020','/MT','fixed','Grade A','16–24 days','FOB','NP-1204',1,'Caliber 42/44','25 kg bags','pulses'],
+  ['ag06','Agriculture','Red Split Lentils','Canada-origin, 99% purity','Canada','Montreal','1,500 MT','50 MT','$840','/MT','negotiable','Grade A','15–22 days','CIF','NP-1211',1,'Purity ≥ 99%','50 kg PP','pulses'],
+  ['ag07','Agriculture','Soybean Meal 46%','Hi-pro solvent extracted','Argentina','Rosario','6,000 MT','300 MT','$445','/MT','negotiable','Standard','18–26 days','FOB','NP-1220',0,'Protein 46%','Bulk / 50 kg','pulses'],
+  ['ag08','Agriculture','Crude Sunflower Oil','Refined-ready, 0.1% FFA','Ukraine','Chornomorsk','2,400 MT','60 MT','$1,040','/MT','fixed','Grade A','16–24 days','CIF','NP-0932',1,'FFA ≤ 0.1%','Flexitank','oil'],
+  ['ag09','Agriculture','Crude Palm Oil CP10','Sustainable mill origin','Indonesia','Belawan','3,000 MT','100 MT','$885','/MT','negotiable','Standard','20–28 days','FOB','NP-1102',1,'FFA ≤ 2.5%','Flexitank','oil'],
+  ['ag10','Agriculture','Refined Sugar ICUMSA 45','White crystal, food grade','Brazil','Santos','5,000 MT','250 MT','$610','/MT','fixed','Export Grade A','18–26 days','FOB','NP-1177',1,'ICUMSA 45','50 kg bags','sugar'],
+  ['ag11','Agriculture','Raw Sugar VHP','Very high polarity 99.4','Thailand','Bangkok','7,500 MT','500 MT','$525','/MT','negotiable','Standard','20–30 days','CIF','NP-1240',1,'Pol ≥ 99.4%','Bulk','sugar'],
+  ['ag12','Agriculture','Black Pepper Malabar Garbled','550 g/l density','India','Kochi','320 MT','10 MT','$4,850','/MT','fixed','Export Grade A','14–20 days','FOB','NP-1048',1,'Density 550 g/l','25 kg jute','spice'],
+  ['ag13','Agriculture','Turmeric Finger Erode','Curcumin 3.5% min','India','Chennai','480 MT','15 MT','$1,750','/MT','negotiable','Grade A','12–18 days','FOB','NP-1048',1,'Curcumin ≥ 3.5%','25 kg jute','spice'],
+  ['ag14','Agriculture','Green Cardamom 8mm','Bold bold, dried','Guatemala','Puerto Quetzal','85 MT','3 MT','','','request','Grade A','10–16 days','FOB','NP-1266',0,'Bold size ≥ 8mm','10 kg cartons','spice'],
+  ['ag15','Agriculture','White Sesame 99/1/1','Hulled, sortexed','Sudan','Port Sudan','1,100 MT','50 MT','$1,480','/MT','negotiable','Export Grade','18–26 days','FOB','NP-1281',1,'Purity 99%','50 kg PP','pulses'],
+
+  // LEATHER (13)
+  ['le01','Leather','Wet Blue Cowhide','Chrome-tanned, 1.2–1.4 mm','Bangladesh','Chattogram','180,000 sq ft','20,000 sq ft','$2.40','/sq ft','negotiable','Grade A','12–18 days','FOB','NP-1048',1,'Thickness 1.2–1.4 mm','Bales / pcs','leather'],
+  ['le02','Leather','Wet Blue Goat Skin','Soft grain, 0.8–1.0 mm','India','Chennai','240,000 sq ft','25,000 sq ft','$1.95','/sq ft','fixed','Grade A','12–18 days','FOB','NP-0932',1,'Thickness 0.8–1.0 mm','Hundreds','leather2'],
+  ['le03','Leather','Crust Leather Black','Finished crust, corrected grain','Italy','Livorno','60,000 sq ft','5,000 sq ft','$4.90','/sq ft','fixed','Grade B','16–22 days','CIF','NP-0761',0,'Thickness 1.0–1.2 mm','Rolls','leather2'],
+  ['le04','Leather','Crust Leather Tan','Aniline finish ready','Brazil','Santos','85,000 sq ft','8,000 sq ft','$4.20','/sq ft','negotiable','Grade A','18–25 days','FOB','NP-1204',1,'Thickness 1.1–1.3 mm','Rolls','leather'],
+  ['le05','Leather','Finished Upholstery Leather','Automotive grade, 1.3 mm','Pakistan','Karachi','45,000 sq ft','4,000 sq ft','$6.80','/sq ft','fixed','Grade A','16–24 days','CIF','NP-1310',1,'Abrasion ≥ 50k cycles','Rolls','leather2'],
+  ['le06','Leather','Finished Footwear Nappa','Full chrome, soft hand','Bangladesh','Chattogram','120,000 sq ft','10,000 sq ft','$3.60','/sq ft','negotiable','Export Grade A','14–20 days','FOB','NP-1048',1,'Thickness 1.0–1.2 mm','Rolls / pcs','leather'],
+  ['le07','Leather','Raw Salted Hides','Salted, unsorted, avg 22 kg','Brazil','Santos','40,000 pcs','5,000 pcs','','','request','Standard','20–30 days','FOB','NP-1204',1,'Average 22 kg','Pallets','hides'],
+  ['le08','Leather','Raw Buffalo Hides','Fresh salted, heavy','India','Kolkata','28,000 pcs','2,500 pcs','$38','/pc','negotiable','Standard','18–26 days','FOB','NP-0932',1,'Average 28 kg','Pallets','hides'],
+  ['le09','Leather','Split Suede Cowhide','Chrome split, 1.0 mm','Italy','Genoa','95,000 sq ft','8,000 sq ft','$2.90','/sq ft','fixed','Grade B','15–22 days','CIF','NP-0761',0,'Thickness 1.0 mm','Rolls','leather2'],
+  ['le10','Leather','Patent Calf Leather','High gloss finish','Italy','Milan','30,000 sq ft','3,000 sq ft','$7.40','/sq ft','fixed','Grade A','16–22 days','CIF','NP-0761',1,'Thickness 0.9–1.1 mm','Rolls','leather'],
+  ['le11','Leather','Garment Sheep Leather','Soft lambskin feel','Turkey','Izmir','70,000 sq ft','6,000 sq ft','$3.10','/sq ft','negotiable','Grade A','12–18 days','FOB','NP-1344',1,'Thickness 0.7–0.9 mm','Rolls','leather2'],
+  ['le12','Leather','Belt Leather Strips','Cut 35 mm, 3.5 mm thick','India','Kanpur','150,000 pcs','10,000 pcs','$0.95','/pc','fixed','Export Grade','14–20 days','FOB','NP-0932',1,'Width 35 mm','Cartons','leather'],
+  ['le13','Leather','Nubuck Cowhide','Brushed grain, 1.4 mm','Bangladesh','Chattogram','55,000 sq ft','5,000 sq ft','$3.85','/sq ft','negotiable','Grade A','15–22 days','FOB','NP-1048',1,'Thickness 1.4 mm','Rolls','leather2'],
+
+  // ENERGY (13)
+  ['en01','Energy','Jet A-1 Aviation Fuel','ASTM D1655, sulphur ≤ 0.2%','UAE','Fujairah','500,000 bbl','50,000 bbl','$89.50','/bbl','negotiable','ASTM D1655','10–15 days','FOB','NP-0885',1,'Sulphur ≤ 0.2%','Bulk vessel','fuel'],
+  ['en02','Energy','Gasoil EN590 10ppm','Ultra-low sulphur diesel','Netherlands','Rotterdam','300,000 MT','50,000 MT','$785','/MT','fixed','EN590','10–15 days','FOB','NP-0761',1,'Sulphur 10 ppm','Bulk vessel','fuel'],
+  ['en03','Energy','Thermal Coal 5500 NAR','Steam coal, ash ≤ 8%','Indonesia','Samarinda','100,000 MT','10,000 MT','$72','/MT','fixed','5500 NAR','14–21 days','FOB','NP-1102',1,'Ash ≤ 8%','Bulk','coal'],
+  ['en04','Energy','Thermal Coal 6000 NAR','High CV, low ash','South Africa','Richards Bay','80,000 MT','10,000 MT','$96','/MT','negotiable','6000 NAR','18–25 days','FOB','NP-1410',1,'Ash ≤ 12%','Bulk','coal'],
+  ['en05','Energy','Brent Dated Crude','Light sweet benchmark','UK','Hound Point','400,000 bbl','100,000 bbl','','','request','Brent Dated','10–18 days','FOB','NP-0761',1,'API 38 · Sulphur 0.37%','Bulk vessel','fuel'],
+  ['en06','Energy','LNG Cargoes FOB','145,000 m³ standard','Qatar','Ras Laffan','2 cargoes','1 cargo','','','request','JKM-linked','20–30 days','FOB','NP-0885',1,'Methane ≥ 90%','Cryogenic vessel','gas'],
+  ['en07','Energy','LPG Propane/Butane 60/40','Commercial mix','Saudi Arabia','Yanbu','40,000 MT','5,000 MT','$485','/MT','negotiable','Commercial','12–18 days','FOB','NP-0885',1,'Propane 60%','Pressurized vessel','gas'],
+  ['en08','Energy','Wood Pellets ENplus A1','6 mm industrial grade','Vietnam','Ho Chi Minh','20,000 MT','2,000 MT','$185','/MT','fixed','ENplus A1','18–25 days','CIF','NP-1310',1,'Moisture ≤ 8%','Bulk / 1 MT FIBC','biomass'],
+  ['en09','Energy','Agri Biomass Briquettes','Paddy straw / husk blend','India','Kandla','15,000 MT','1,000 MT','$125','/MT','negotiable','Industrial','14–20 days','FOB','NP-0932',0,'Ash ≤ 10%','Bulk / FIBC','biomass'],
+  ['en10','Energy','Furnace Oil 180 cSt','Industrial marine grade','Singapore','Jurong','60,000 MT','5,000 MT','$590','/MT','fixed','ISO 8217','8–14 days','FOB','NP-1422',1,'Viscosity 180 cSt','Bulk vessel','fuel'],
+  ['en11','Energy','Bitumen 60/70','Penetration grade','Iran','Bandar Abbas','25,000 MT','1,000 MT','$410','/MT','negotiable','60/70','12–18 days','FOB','NP-1430',1,'Penetration 60–70','180 kg drums','coal'],
+  ['en12','Energy','Petcoke 6.5% Sulphur','Fuel grade, calcined','USA','Houston','45,000 MT','5,000 MT','$138','/MT','fixed','Fuel Grade','16–24 days','FOB','NP-1445',1,'Sulphur ≤ 6.5%','Bulk','coal'],
+  ['en13','Energy','RBD Palm Biodiesel','FAME B100, ISCC demo','Malaysia','Port Klang','12,000 MT','1,000 MT','$920','/MT','negotiable','EN14214','14–20 days','FOB','NP-1450',1,'Ester ≥ 96.5%','Flexitank / bulk','oil'],
+
+  // RMG (13)
+  ['rm01','RMG','Combed Cotton Yarn 30s','Ring spun, compact','Bangladesh','Chattogram','500 MT','20 MT','$3.20','/kg','fixed','Premium','12–18 days','FOB','NP-1048',1,'Count 30s','Palletised cartons','yarn'],
+  ['rm02','RMG','Carded Cotton Yarn 20s','Weaving grade','India','Tuticorin','800 MT','25 MT','$2.55','/kg','negotiable','Grade A','12–18 days','FOB','NP-0932',1,'Count 20s','Palletised cartons','yarn'],
+  ['rm03','RMG','Woven Poplin Fabric','100% cotton, 120 gsm','China','Shanghai','2,000,000 m','50,000 m','$1.85','/m','negotiable','Export Grade','15–22 days','FOB','NP-0921',1,'Width 58/60"','Rolls','fabric'],
+  ['rm04','RMG','Twill Chino Fabric','Cotton 98% / elastane 2%','Pakistan','Karachi','900,000 m','30,000 m','$2.30','/m','fixed','Export Grade','14–20 days','FOB','NP-1310',1,'Weight 240 gsm','Rolls','fabric'],
+  ['rm05','RMG','Single Jersey Knit 160gsm','100% combed cotton','Bangladesh','Chattogram','650 MT','15 MT','$3.90','/kg','negotiable','Grade A','10–16 days','FOB','NP-1048',1,'Weight 160 gsm','Rolls','fabric'],
+  ['rm06','RMG','Denim 12oz Selvedge','Indigo rope dyed','Japan','Osaka','180,000 m','5,000 m','$8.40','/m','fixed','Premium','18–26 days','CIF','NP-1455',1,'Weight 12 oz','Rolls','denim'],
+  ['rm07','RMG','Polyester Viscose Suiting','65/35 blend, 180 gsm','Turkey','Istanbul','400,000 m','15,000 m','$3.10','/m','negotiable','Export Grade','12–18 days','CIF','NP-1344',1,'Weight 180 gsm','Rolls','fabric'],
+  ['rm08','RMG','Organic Cotton T-Shirts','180 gsm, GOTS demo','Bangladesh','Chattogram','300,000 pcs','10,000 pcs','','','request','AQL 2.5','25–35 days','FOB','NP-1048',1,'Sizes S–XXL','Cartons','garment'],
+  ['rm09','RMG',"Men's Oxford Shirts",'Long sleeve, yarn dyed','Vietnam','Ho Chi Minh','150,000 pcs','5,000 pcs','$6.20','/pc','negotiable','AQL 2.5','22–30 days','FOB','NP-1102',1,'Sizes 38–46','Cartons','garment'],
+  ['rm10','RMG','Denim Jeans 5-Pocket','12oz cotton denim','Bangladesh','Chattogram','120,000 pcs','3,000 pcs','$8.90','/pc','fixed','AQL 2.5','25–35 days','FOB','NP-1048',1,'Sizes 28–40','Cartons','denim'],
+  ['rm11','RMG','Fleece Hoodies 320gsm','Brushed inner, unisex','China','Ningbo','200,000 pcs','5,000 pcs','$7.40','/pc','negotiable','Export Grade','20–28 days','FOB','NP-0921',1,'Weight 320 gsm','Cartons','garment'],
+  ['rm12','RMG','Activewear Leggings','Poly-spandex 78/22','Vietnam','Haiphong','250,000 pcs','8,000 pcs','$4.80','/pc','fixed','Grade A','18–26 days','FOB','NP-1102',1,'Weight 240 gsm','Cartons','garment'],
+  ['rm13','RMG','Woven Bed Linen Sets','Cotton percale 200 TC','Pakistan','Karachi','90,000 sets','2,000 sets','$14.50','/set','negotiable','Export Grade','18–25 days','CIF','NP-1310',0,'Thread count 200','Cartons','fabric']
+];
+
+const PRODUCTS = RAW_PRODUCTS.map((r, i) => ({
+  id: r[0], cat: r[1], name: r[2], variety: r[3], country: r[4], port: r[5],
+  qty: r[6], moq: r[7], price: r[8], unit: r[9], priceType: r[10],
+  grade: r[11], lead: r[12], incoterm: r[13], supplier: r[14],
+  verified: !!r[15], spec: r[16], packaging: r[17], imgKey: r[18],
+  img: IMG_MAP[r[18]] || IMG_MAP.rice,
+  rating: (4.5 + ((i * 7) % 5) * 0.1).toFixed(1),
+  transactions: 18 + ((i * 13) % 90)
+}));
+
+const CATS = ['Agriculture', 'Leather', 'Energy', 'RMG'];
+const COUNTRIES = [...new Set(PRODUCTS.map(p => p.country))].sort();
+
+/* ---------- live benchmark store (shared by snapshot + terminal) ---------- */
+const LIVE = {
+  'BASMATI 1121':    { price: 1180, open: 1174, unit: 'USD/MT',    desc: 'India · FOB Kandla',     vol: 0.004, tag: 'AGRI' },
+  'MILLING WHEAT':   { price: 268,  open: 270,  unit: 'USD/MT',    desc: 'Ukraine · CIF',          vol: 0.003, tag: 'AGRI' },
+  'THERMAL COAL':    { price: 72,   open: 71.2, unit: 'USD/MT',    desc: 'Indonesia · 5500 NAR',   vol: 0.007, tag: 'ENERGY' },
+  'EN590 DIESEL':    { price: 785,  open: 779,  unit: 'USD/MT',    desc: 'Rotterdam · 10ppm',      vol: 0.005, tag: 'ENERGY' },
+  'WET BLUE COWHIDE':{ price: 2.40, open: 2.42, unit: 'USD/sq ft', desc: 'Bangladesh · Grade A',   vol: 0.006, tag: 'LEATHER' },
+  'COTTON YARN 30S': { price: 3.20, open: 3.18, unit: 'USD/kg',    desc: 'Bangladesh · Combed',    vol: 0.005, tag: 'RMG' },
+  'SUGAR ICUMSA 45': { price: 610,  open: 612,  unit: 'USD/MT',    desc: 'Brazil · FOB Santos',    vol: 0.004, tag: 'AGRI' },
+  'WOOD PELLETS':    { price: 185,  open: 184,  unit: 'USD/MT',    desc: 'Vietnam · ENplus A1',    vol: 0.005, tag: 'ENERGY' }
+};
+const LIVE_KEYS = Object.keys(LIVE);
+const LIVE_ALIASES = {
+  RICE: 'BASMATI 1121', BASMATI: 'BASMATI 1121',
+  WHEAT: 'MILLING WHEAT', COAL: 'THERMAL COAL',
+  DIESEL: 'EN590 DIESEL', EN590: 'EN590 DIESEL', GASOIL: 'EN590 DIESEL',
+  HIDE: 'WET BLUE COWHIDE', LEATHER: 'WET BLUE COWHIDE', WETBLUE: 'WET BLUE COWHIDE',
+  YARN: 'COTTON YARN 30S', COTTON: 'COTTON YARN 30S',
+  SUGAR: 'SUGAR ICUMSA 45', PELLETS: 'WOOD PELLETS', BIOMASS: 'WOOD PELLETS'
+};
+
+/* ============================================================
+   GLOBAL STATE
+   ============================================================ */
+const state = {
+  tab: 'marketplace',
+  cat: 'All',
+  country: '',
+  priceType: '',
+  incoterm: '',
+  verifiedOnly: false,
+  grade: '',
+  query: '',
+  sort: 'relevance',
+  selectedProduct: null,
+  rfqFilter: 'All',
+  orders: [
+    { id:'NP-TR-90412', title:'Basmati Rice 1121 — 300 MT', partner:'Supplier #NP-1048', value:354000, stage:4, incoterm:'FOB Kandla', updated:'2h ago' },
+    { id:'NP-TR-90388', title:'Thermal Coal 5500 NAR — 25,000 MT', partner:'Supplier #NP-1102', value:1800000, stage:2, incoterm:'FOB Samarinda', updated:'5h ago' },
+    { id:'NP-TR-90311', title:'Wet Blue Cowhide — 40,000 sq ft', partner:'Supplier #NP-1048', value:96000, stage:6, incoterm:'FOB Chattogram', updated:'1d ago' },
+    { id:'NP-TR-90277', title:'Combed Cotton Yarn 30s — 60 MT', partner:'Supplier #NP-1048', value:192000, stage:1, incoterm:'FOB Chattogram', updated:'2d ago' }
+  ],
+  selectedOrderIdx: 0,
+  shipments: [
+    { id:'NP-CNT-884120', route:'Chattogram → Rotterdam', origin:'Chattogram (BD)', dest:'Rotterdam (NL)', cargo:'Wet Blue Cowhide · 40,000 sq ft', vessel:'MV Nord Meridian (DEMO)', eta:'2026-01-14', progress:64, status:'In Transit', temp:'Sealed · Dry' },
+    { id:'NP-BL-44109', route:'Kandla → Jebel Ali', origin:'Kandla (IN)', dest:'Jebel Ali (AE)', cargo:'Basmati Rice 1121 · 300 MT', vessel:'MV Gulf Carrier (DEMO)', eta:'2026-01-08', progress:82, status:'In Transit', temp:'Ventilated' },
+    { id:'NP-CNT-882911', route:'Samarinda → Guangzhou', origin:'Samarinda (ID)', dest:'Guangzhou (CN)', cargo:'Thermal Coal 5500 NAR · 25,000 MT', vessel:'MV Archipelago Bulk (DEMO)', eta:'2026-01-19', progress:35, status:'Loaded', temp:'Bulk' },
+    { id:'NP-BL-43902', route:'Santos → Hamburg', origin:'Santos (BR)', dest:'Hamburg (DE)', cargo:'Refined Sugar ICUMSA 45 · 2,500 MT', vessel:'MV Atlantic Ledger (DEMO)', eta:'2026-01-25', progress:18, status:'Booking confirmed', temp:'Dry bulk' }
+  ],
+  selectedShipmentIdx: 0,
+  rfqs: [
+    { id:'RFQ-4821', cat:'Agriculture', country:'UAE', title:'Basmati Rice 1121 — 500 MT', buyer:'Verified Buyer #NB-2210', qty:'500 MT', target:'$1,150 / MT', incoterm:'CIF Jebel Ali', days:12, verified:true },
+    { id:'RFQ-4820', cat:'Energy', country:'Germany', title:'Thermal Coal 5500 NAR — 40,000 MT', buyer:'Verified Buyer #NB-1874', qty:'40,000 MT', target:'$70 / MT', incoterm:'FOB Samarinda', days:8, verified:true },
+    { id:'RFQ-4819', cat:'RMG', country:'Spain', title:'Combed Cotton Yarn 30s — 120 MT', buyer:'Verified Buyer #NB-2043', qty:'120 MT', target:'$3.10 / kg', incoterm:'CIF Valencia', days:15, verified:true },
+    { id:'RFQ-4818', cat:'Leather', country:'Turkey', title:'Wet Blue Cowhide — 60,000 sq ft', buyer:'Verified Buyer #NB-1990', qty:'60,000 sq ft', target:'$2.25 / sq ft', incoterm:'FOB Chattogram', days:20, verified:true },
+    { id:'RFQ-4817', cat:'Agriculture', country:'Egypt', title:'Milling Wheat 11.5% — 20,000 MT', buyer:'Verified Buyer #NB-2115', qty:'20,000 MT', target:'$262 / MT', incoterm:'CIF Alexandria', days:11, verified:false },
+    { id:'RFQ-4816', cat:'Energy', country:'India', title:'Gasoil EN590 10ppm — 50,000 MT', buyer:'Verified Buyer #NB-1902', qty:'50,000 MT', target:'$775 / MT', incoterm:'FOB Rotterdam', days:9, verified:true },
+    { id:'RFQ-4815', cat:'RMG', country:'USA', title:'Organic Cotton T-Shirts — 100,000 pcs', buyer:'Verified Buyer #NB-2301', qty:'100,000 pcs', target:'$3.40 / pc', incoterm:'FOB Chattogram', days:18, verified:true },
+    { id:'RFQ-4814', cat:'Leather', country:'Italy', title:'Crust Leather Black — 30,000 sq ft', buyer:'Verified Buyer #NB-1766', qty:'30,000 sq ft', target:'$4.70 / sq ft', incoterm:'CIF Genoa', days:14, verified:true }
+  ],
+  inquiries: [
+    { ref:'INQ-7712', item:'Basmati Rice 1121', supplier:'#NP-1048', date:'2026-01-03', status:'Quote received (demo)' },
+    { ref:'INQ-7698', item:'Thermal Coal 5500 NAR', supplier:'#NP-1102', date:'2026-01-02', status:'Under review' },
+    { ref:'INQ-7644', item:'Combed Cotton Yarn 30s', supplier:'#NP-1048', date:'2025-12-29', status:'Sample spec confirmed' }
+  ]
+};
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function switchTab(tab) {
+  state.tab = tab;
+  $$('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + tab);
+  if (el) el.classList.add('active');
+  $$('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+
+  if (tab === 'terminal') initTerminal();
+  if (tab === 'rfqs') renderRfqs();
+  if (tab === 'tradehub') renderTradeHub();
+  if (tab === 'logistics') renderLogistics();
+  if (tab === 'intelligence') renderIntelligence();
+  if (tab === 'account') renderAccount();
+}
+$$('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+/* ---------- clock ---------- */
+function tickClock() {
+  const s = new Date().toISOString().slice(11, 19);
+  const u = $('#utilClock'); if (u) u.textContent = 'UTC ' + s;
+  const tc = $('#termClock'); if (tc) tc.textContent = 'UTC ' + s.slice(0, 5);
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+/* ============================================================
+   1. MARKETPLACE
+   ============================================================ */
+function initMarketplace() {
+  renderSnapshot();
+  renderQuickCats();
+  renderSidebarCats();
+
+  const fco = $('#fCountry');
+  fco.innerHTML = '<option value="">All origins</option>' +
+    COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  applyMarketFilters();
+}
+
+function renderSnapshot() {
+  const snap = $('#mkSnapshot');
+  if (!snap) return;
+  const keys = ['BASMATI 1121', 'THERMAL COAL', 'WET BLUE COWHIDE', 'COTTON YARN 30S'];
+  snap.innerHTML = keys.map(k => {
+    const b = LIVE[k];
+    const chg = ((b.price - b.open) / b.open * 100);
+    const up = chg >= 0;
+    const dec = b.price < 10 ? 2 : (b.price < 100 ? 1 : 0);
+    return `<div class="snap-cell">
+      <div class="sc-name">${k}</div>
+      <div class="sc-val">$${b.price.toFixed(dec)}
+        <span class="sc-chg ${up ? 'up' : 'down'}">${up ? '+' : ''}${chg.toFixed(2)}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderQuickCats() {
+  const qc = $('#mkQuickCats');
+  if (!qc) return;
+  qc.innerHTML = ['All', ...CATS].map(c =>
+    `<button class="cat-pill ${state.cat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function renderSidebarCats() {
+  const fc = $('#fCategories');
+  if (!fc) return;
+  fc.innerHTML = ['All', ...CATS].map(c => {
+    const cnt = c === 'All' ? PRODUCTS.length : PRODUCTS.filter(p => p.cat === c).length;
+    return `<label class="f-opt"><input type="checkbox" ${state.cat === c ? 'checked' : ''} onchange="setCat('${c}')">
+      ${c}<span style="color:var(--muted);margin-left:auto;font-family:var(--mono);font-size:11px">${cnt}</span></label>`;
+  }).join('');
+}
+
+function setCat(c) {
+  state.cat = c;
+  renderQuickCats();
+  renderSidebarCats();
+  applyMarketFilters();
+}
+
+function resetFilters() {
+  state.cat = 'All'; state.country = ''; state.priceType = ''; state.incoterm = '';
+  state.verifiedOnly = false; state.grade = ''; state.query = '';
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('mkSearchInput', ''); setVal('fCountry', ''); setVal('fPriceType', '');
+  setVal('fIncoterm', ''); setVal('fGrade', '');
+  const chk = $('#fVerifiedOnly'); if (chk) chk.checked = false;
+  setCat('All');
+  toast('Filters reset.');
+}
+
+function focusSearch() {
+  switchTab('marketplace');
+  const inp = $('#mkSearchInput');
+  if (inp) {
+    inp.focus();
+    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function priceNumber(p) {
+  if (!p.price) return null;
+  const n = parseFloat(p.price.replace(/[^0-9.]/g, ''));
+  return isNaN(n) ? null : n;
+}
+
+function applyMarketFilters() {
+  const qEl = $('#mkSearchInput');
+  state.query = (qEl && qEl.value || '').trim().toLowerCase();
+  state.country = ($('#fCountry') || {}).value || '';
+  state.priceType = ($('#fPriceType') || {}).value || '';
+  state.incoterm = ($('#fIncoterm') || {}).value || '';
+  state.verifiedOnly = !!($('#fVerifiedOnly') || {}).checked;
+  state.grade = ($('#fGrade') || {}).value || '';
+  state.sort = ($('#mkSort') || {}).value || 'relevance';
+
+  let list = PRODUCTS.filter(p => {
+    if (state.cat !== 'All' && p.cat !== state.cat) return false;
+    if (state.country && p.country !== state.country) return false;
+    if (state.priceType && p.priceType !== state.priceType) return false;
+    if (state.incoterm && p.incoterm !== state.incoterm) return false;
+    if (state.verifiedOnly && !p.verified) return false;
+    if (state.grade) {
+      const g = p.grade.toLowerCase();
+      if (state.grade === 'Export' && !g.includes('export')) return false;
+      if (state.grade === 'Grade A' && !g.includes('grade a') && !g.includes('premium') && !g.includes('enplus') && !g.includes('astm')) return false;
+      if (state.grade === 'Grade B' && !g.includes('grade b')) return false;
+    }
+    if (state.query) {
+      const hay = `${p.name} ${p.variety} ${p.cat} ${p.country} ${p.port} ${p.supplier} ${p.spec} ${p.grade}`.toLowerCase();
+      if (!hay.includes(state.query)) return false;
+    }
+    return true;
+  });
+
+  const num = p => priceNumber(p) ?? (state.sort === 'price-asc' ? Infinity : -1);
+  if (state.sort === 'price-asc') list.sort((a, b) => num(a) - num(b));
+  if (state.sort === 'price-desc') list.sort((a, b) => num(b) - num(a));
+  if (state.sort === 'verified') list.sort((a, b) => Number(b.verified) - Number(a.verified));
+  if (state.sort === 'moq') {
+    const moqNum = p => parseFloat(p.moq.replace(/,/g, '')) || 0;
+    list.sort((a, b) => moqNum(a) - moqNum(b));
+  }
+
+  const countEl = $('#mkCount');
+  if (countEl) countEl.innerHTML = `Showing <strong>${list.length}</strong> of ${PRODUCTS.length} demo lots`;
+
+  const af = [];
+  if (state.cat !== 'All') af.push('Category: ' + state.cat);
+  if (state.country) af.push('Origin: ' + state.country);
+  if (state.priceType) af.push('Price: ' + state.priceType);
+  if (state.incoterm) af.push('Incoterm: ' + state.incoterm);
+  if (state.verifiedOnly) af.push('Verified only');
+  if (state.grade) af.push('Grade: ' + state.grade);
+  if (state.query) af.push('“' + state.query + '”');
+  const afEl = $('#activeFilters');
+  if (afEl) afEl.innerHTML = af.map(t => `<span class="af-chip">${escapeHtml(t)}</span>`).join('');
+
+  const grid = $('#prodGrid');
+  if (!grid) return;
+  if (!list.length) {
+    grid.innerHTML = `<div class="mk-empty"><strong>No demo lots match those filters.</strong><br>Try resetting filters or searching a broader term.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(cardHtml).join('');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cardHtml(p) {
+  const priceTxt = p.priceType === 'request'
+    ? 'Price on request'
+    : `${escapeHtml(p.price)}<small>${escapeHtml(p.unit)}</small>`;
+  const pTypeTxt = p.priceType === 'fixed' ? 'Fixed' : p.priceType === 'negotiable' ? 'Negotiable' : 'RFQ';
+  return `<article class="prod-card" tabindex="0" role="button" aria-label="${escapeHtml(p.name)}" onclick="openDetail('${p.id}')" onkeydown="if(event.key==='Enter')openDetail('${p.id}')">
+    <div class="pc-media" data-label="${escapeHtml(p.cat)} · ${escapeHtml(p.name)}">
+      <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.closest('.pc-media').classList.add('fallback');this.remove()">
+      <div class="pc-top-badges">
+        <span class="pc-ver ${p.verified ? '' : 'std'}">${p.verified ? '✓ VERIFIED' : 'STANDARD'}</span>
+        <span class="pc-demo">DEMO</span>
+      </div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-meta"><span>${escapeHtml(p.cat)} · ${escapeHtml(p.country)}</span><span>${escapeHtml(p.grade)}</span></div>
+      <div class="pc-title">${escapeHtml(p.name)}</div>
+      <div class="pc-var">${escapeHtml(p.variety)}</div>
+      <div class="pc-price-row">
+        <span class="pc-price">${priceTxt}</span>
+        <span class="pc-ptype">${pTypeTxt}</span>
+      </div>
+      <div class="pc-specs">
+        <div><span>Available</span><b>${escapeHtml(p.qty)}</b></div>
+        <div><span>MOQ</span><b>${escapeHtml(p.moq)}</b></div>
+        <div><span>Lead time</span><b>${escapeHtml(p.lead)}</b></div>
+        <div><span>Incoterm</span><b>${escapeHtml(p.incoterm)} · ${escapeHtml(p.port)}</b></div>
+      </div>
+      <div class="pc-foot">
+        <span>Supplier <strong>${escapeHtml(p.supplier)}</strong></span>
+        <span>★ ${p.rating} (${p.transactions})</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ---------- landed cost estimation ---------- */
+function parseMoq(moq) {
+  const m = String(moq).replace(/,/g, '').match(/([\d.]+)\s*(.*)/);
+  if (!m) return null;
+  const qty = parseFloat(m[1]);
+  let u = m[2].toLowerCase().trim();
+  const map = { mt: 'mt', kg: 'kg', 'sq ft': 'sq ft', pcs: 'pc', pc: 'pc', m: 'm', sets: 'set', set: 'set', bbl: 'bbl' };
+  return { qty, unit: map[u] || u };
+}
+function priceUnit(unit) {
+  const u = String(unit).replace('/', '').trim().toLowerCase();
+  const map = { mt: 'mt', kg: 'kg', 'sq ft': 'sq ft', pc: 'pc', m: 'm', set: 'set', bbl: 'bbl' };
+  return map[u] || u;
+}
+function convertQty(q, from, to) {
+  if (from === to) return q;
+  if (from === 'mt' && to === 'kg') return q * 1000;
+  if (from === 'kg' && to === 'mt') return q / 1000;
+  return null;
+}
+function estimateLanded(p) {
+  const pn = priceNumber(p);
+  if (pn == null) return null;
+  const moq = parseMoq(p.moq);
+  if (!moq) return null;
+  const target = priceUnit(p.unit);
+  const q = convertQty(moq.qty, moq.unit, target);
+  if (q == null) return null;
+  const product = q * pn;
+  const freight = Math.max(420, product * 0.045);
+  const inspection = Math.max(180, product * 0.004);
+  const customs = Math.max(160, product * 0.006);
+  const banking = Math.max(120, product * 0.0025);
+  const platform = Math.max(90, product * 0.0015);
+  const total = product + freight + inspection + customs + banking + platform;
+  return { product, freight, inspection, customs, banking, platform, total, qtyInPriceUnit: q, unit: p.unit };
+}
+
+/* ---------- product detail ---------- */
+function relatedImages(p) {
+  const arr = [p.img];
+  const map = { Agriculture: 'wheat', Leather: 'leather2', Energy: 'coal', RMG: 'fabric' };
+  if (IMG_MAP[map[p.cat]]) arr.push(IMG_MAP[map[p.cat]]);
+  if (IMG_MAP[p.imgKey] && IMG_MAP[p.imgKey] !== p.img) arr.push(IMG_MAP[p.imgKey]);
+  arr.push(IMG_MAP.garment);
+  return [...new Set(arr)].slice(0, 4);
+}
+
+function openDetail(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  state.selectedProduct = p;
+  const overlay = $('#detailOverlay');
+  const inner = $('#detailInner');
+  const gallery = relatedImages(p);
+  const priceVal = p.priceType === 'request' ? 'Request Quote' : `${escapeHtml(p.price)} ${escapeHtml(p.unit)}`;
+  const cost = estimateLanded(p);
+
+  let costRows;
+  if (cost) {
+    costRows = `
+      <tr><td>Product value (est. MOQ)</td><td>${money(cost.product)}</td></tr>
+      <tr><td>Ocean freight &amp; origin handling <span class="var-tag">EST</span></td><td>${money(cost.freight)}</td></tr>
+      <tr><td>Inspection &amp; sampling <span class="var-tag">VAR</span></td><td>${money(cost.inspection)}</td></tr>
+      <tr><td>Customs &amp; documentation <span class="var-tag">EST</span></td><td>${money(cost.customs)}</td></tr>
+      <tr><td>Banking / LC fee placeholder <span class="var-tag">VAR</span></td><td>${money(cost.banking)}</td></tr>
+      <tr><td>Neoport platform charge (demo model)</td><td>${money(cost.platform)}</td></tr>
+      <tr class="total"><td>Indicative landed total</td><td>${money(cost.total)}</td></tr>`;
+  } else {
+    costRows = `<tr><td colspan="2" style="color:var(--muted);font-size:12px;padding:14px 0">Landed cost estimate unavailable — price on request or unit conversion not applicable for this demo lot.</td></tr>`;
+  }
+
+  inner.innerHTML = `
+    <div class="detail-grid">
+      <div>
+        <div class="gallery-main">
+          <img id="galleryMainImg" src="${gallery[0]}" alt="${escapeHtml(p.name)}"
+               onerror="this.parentElement.style.background='linear-gradient(135deg,#0E0E14,#2A22E6)';this.remove()">
+        </div>
+        <div class="gallery-thumbs">
+          ${gallery.map((src, i) => `<button class="g-thumb ${i === 0 ? 'active' : ''}" data-src="${src}"
+            onclick="switchGallery(this)"><img src="${src}" alt="view ${i + 1}"
+            onerror="this.parentElement.style.background='#ECEAF9';this.remove()"></button>`).join('')}
+        </div>
+      </div>
+      <div class="detail-info">
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+          <span class="badge badge-blue">${escapeHtml(p.cat)}</span>
+          <span class="badge badge-yellow">DEMO LOT</span>
+          ${p.verified ? '<span class="badge badge-green">✓ VERIFIED SUPPLIER</span>' : ''}
+        </div>
+        <h1>${escapeHtml(p.name)}</h1>
+        <div class="detail-sub">${escapeHtml(p.variety)} · Origin ${escapeHtml(p.country)} (${escapeHtml(p.port)}) · ${escapeHtml(p.grade)}</div>
+        <div class="detail-price-box">
+          <div>
+            <div class="mono" style="font-size:10px;color:var(--muted);text-transform:uppercase">INDICATIVE PRICE (DEMO)</div>
+            <div class="detail-price">${priceVal}</div>
+          </div>
+          <div class="mono" style="font-size:11.5px;text-align:right;color:var(--muted)">
+            <div>MOQ: <strong style="color:var(--ink)">${escapeHtml(p.moq)}</strong></div>
+            <div>Available: <strong style="color:var(--ink)">${escapeHtml(p.qty)}</strong></div>
+            <div>Incoterm: <strong style="color:var(--ink)">${escapeHtml(p.incoterm)} ${escapeHtml(p.port)}</strong></div>
+          </div>
+        </div>
+        <div class="detail-cta-row">
+          <button class="btn btn-primary btn-lg" onclick="openInquiryModal()">Request Quote / Inquire</button>
+          <button class="btn btn-outline btn-lg" onclick="addWatch('${p.id}')">+ Watchlist</button>
+        </div>
+        <div class="trust-pillars">
+          <div class="tp-card"><div class="tp-num">TRUST 01 · SUPPLIER</div><h4>Performance</h4><div class="tp-val">96.4%</div><p>On-time delivery (illustrative)</p></div>
+          <div class="tp-card"><div class="tp-num">TRUST 02 · QUALITY</div><h4>Spec &amp; Inspection</h4><div class="tp-val">${escapeHtml(p.grade)}</div><p>${escapeHtml(p.spec)}</p></div>
+          <div class="tp-card"><div class="tp-num">TRUST 03 · REVIEWS</div><h4>Verified Trades</h4><div class="tp-val">★ ${p.rating}</div><p>${p.transactions} demo transactions</p></div>
+        </div>
+        <div class="privacy-note">
+          <strong>Supplier privacy enforced:</strong> Public identity is masked as <strong>${escapeHtml(p.supplier)}</strong>. Direct company name, phone, email and exact warehouse coordinates are withheld until authorised transaction stages.
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-sections">
+      <div>
+        <div class="panel">
+          <h3>Technical specification</h3>
+          <table class="spec-table">
+            <tr><td>Product</td><td>${escapeHtml(p.name)}</td></tr>
+            <tr><td>Variety / Grade</td><td>${escapeHtml(p.variety)} · ${escapeHtml(p.grade)}</td></tr>
+            <tr><td>Key specification</td><td>${escapeHtml(p.spec)}</td></tr>
+            <tr><td>Available quantity</td><td>${escapeHtml(p.qty)} (illustrative lot)</td></tr>
+            <tr><td>Minimum order (MOQ)</td><td>${escapeHtml(p.moq)}</td></tr>
+            <tr><td>Packaging</td><td>${escapeHtml(p.packaging)}</td></tr>
+            <tr><td>Lead time</td><td>${escapeHtml(p.lead)}</td></tr>
+            <tr><td>Incoterm &amp; Port</td><td>${escapeHtml(p.incoterm)} · ${escapeHtml(p.port)}, ${escapeHtml(p.country)}</td></tr>
+            <tr><td>Assigned supplier identity</td><td>${escapeHtml(p.supplier)}</td></tr>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Quality, inspection &amp; document placeholder</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Demonstration inspection status — no real third-party certificate is attached in this prototype.</p>
+          <table class="spec-table">
+            <tr><td>Inspection stage</td><td>Pre-shipment checklist (demo)</td></tr>
+            <tr><td>Sampling convention</td><td>Illustrative AQL 2.5 / moisture check</td></tr>
+            <tr><td>Documents template</td><td>Commercial Invoice, Packing List, COO, Inspection Report</td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Illustrative cost breakdown</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px">Based on 1× MOQ (${escapeHtml(p.moq)}). Demo numbers only — aligned with “no hidden fees”.</p>
+          <table class="cost-table">
+            <thead><tr><th>Line item</th><th>Demo USD</th></tr></thead>
+            <tbody>${costRows}</tbody>
+          </table>
+          <div class="mono" style="font-size:10px;color:var(--muted);margin-top:10px">VARIABLE / ESTIMATED CHARGES FLAGGED. FINAL FREIGHT &amp; DUTY DEPEND ON ROUTE AND DATE.</div>
+        </div>
+        <div class="panel">
+          <h3>Supplier performance (demo)</h3>
+          <table class="spec-table">
+            <tr><td>Assigned ID</td><td>${escapeHtml(p.supplier)}</td></tr>
+            <tr><td>Country / Port</td><td>${escapeHtml(p.country)} · ${escapeHtml(p.port)}</td></tr>
+            <tr><td>Response time</td><td>&lt; 4 hours (illustrative)</td></tr>
+            <tr><td>On-time delivery</td><td>96.4% (illustrative)</td></tr>
+            <tr><td>Completed demo trades</td><td>${p.transactions}</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  overlay.classList.add('open');
+  overlay.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+function switchGallery(btn) {
+  $$('.g-thumb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const img = $('#galleryMainImg');
+  if (img) img.src = btn.dataset.src;
+}
+
+function closeDetail() {
+  $('#detailOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function addWatch(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (p) toast(`Added ${p.name} to demo watchlist.`);
+}
+
+function openInquiryModal() {
+  const p = state.selectedProduct || PRODUCTS[0];
+  openModal(`
+    <h3>Send inquiry — ${escapeHtml(p.name)}</h3>
+    <p>Simulated Neoport messaging. Supplier remains masked as <strong>${escapeHtml(p.supplier)}</strong>. No direct contact details are revealed.</p>
+    <div class="form-field"><label>Quantity required</label><input id="inqQty" value="${escapeHtml(p.moq)}"></div>
+    <div class="form-field"><label>Destination port / country</label><input id="inqDest" value="Rotterdam, Netherlands"></div>
+    <div class="form-field"><label>Message (demo)</label><textarea id="inqMsg" rows="3">Please confirm availability, latest spec sheet and indicative ${escapeHtml(p.incoterm)} price for ${escapeHtml(p.moq)}.</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitInquiry()">Send inquiry (simulated)</button>
+    </div>
+  `);
+}
+
+function submitInquiry() {
+  const p = state.selectedProduct || PRODUCTS[0];
+  closeModal();
+  toast('Inquiry routed inside Neoport (demo). Supplier identity stays masked.');
+  state.inquiries.unshift({
+    ref: 'INQ-' + (7800 + Math.floor(Math.random() * 90)),
+    item: p.name,
+    supplier: p.supplier,
+    date: new Date().toISOString().slice(0, 10),
+    status: 'Awaiting demo reply'
+  });
+  renderAccount();
+}
+
+/* ============================================================
+   2. RFQS
+   ============================================================ */
+function renderRfqs() {
+  const pills = $('#rfqCatPills');
+  if (pills) {
+    pills.innerHTML = ['All', ...CATS].map(c =>
+      `<button class="cat-pill ${state.rfqFilter === c ? 'active' : ''}" onclick="setRfqFilter('${c}')">${c}</button>`
+    ).join('');
+  }
+  const grid = $('#rfqGrid');
+  if (!grid) return;
+
+  const list = state.rfqs.filter(r => state.rfqFilter === 'All' || r.cat === state.rfqFilter);
+  if (!list.length) {
+    grid.innerHTML = `<div class="mk-empty" style="grid-column:1/-1"><strong>No open requirements in this category.</strong></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => `
+    <article class="rfq-card">
+      <div class="rfq-top">
+        <div>
+          <div class="rfq-buyer">${escapeHtml(r.id)} · ${escapeHtml(r.buyer)}</div>
+          <h3>${escapeHtml(r.title)}</h3>
+        </div>
+        <span class="badge ${r.verified ? 'badge-green' : 'badge-line'}">${r.verified ? '✓ VERIFIED BUYER' : 'STANDARD'}</span>
+      </div>
+      <div class="rfq-specs">
+        <div><span>Quantity</span><b>${escapeHtml(r.qty)}</b></div>
+        <div><span>Target price</span><b>${escapeHtml(r.target)}</b></div>
+        <div><span>Incoterm</span><b>${escapeHtml(r.incoterm)}</b></div>
+      </div>
+      <div class="rfq-foot">
+        <span class="mono" style="font-size:10.5px;color:var(--muted)">${escapeHtml(r.cat)} · ${escapeHtml(r.country)} · closes in ${r.days}d</span>
+        <button class="btn btn-primary btn-sm" onclick="respondRfq('${r.id}')">Respond</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function setRfqFilter(c) {
+  state.rfqFilter = c;
+  renderRfqs();
+}
+
+function respondRfq(id) {
+  const r = state.rfqs.find(x => x.id === id);
+  if (!r) return;
+  openModal(`
+    <h3>Indicative offer — ${escapeHtml(r.title)}</h3>
+    <p>Buyer identity stays masked as <strong>${escapeHtml(r.buyer)}</strong>. This is a simulated response inside Neoport.</p>
+    <div class="form-field"><label>Your price (${escapeHtml(r.target.split('/')[1] || 'unit')})</label><input id="offerPrice" placeholder="e.g. 1,160"></div>
+    <div class="form-field"><label>Lead time</label><input id="offerLead" value="18 days"></div>
+    <div class="form-field"><label>Message (demo)</label><textarea id="offerMsg" rows="3">We can supply ${escapeHtml(r.qty)} at the indicative terms. Please confirm specification sheet.</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitOffer('${r.id}')">Submit indicative offer</button>
+    </div>
+  `);
+}
+
+function submitOffer(id) {
+  closeModal();
+  toast('Indicative offer sent (simulated). Buyer remains anonymous.');
+}
+
+function openPostRfqModal() {
+  openModal(`
+    <h3>Publish requirement</h3>
+    <p>Simulated procurement request. Buyer identity remains masked to suppliers.</p>
+    <div class="form-field"><label>Category</label>
+      <select id="rfqCat">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+    </div>
+    <div class="form-field"><label>Title</label><input id="rfqTitle" placeholder="e.g. Basmati Rice 1121 — 300 MT"></div>
+    <div class="form-field"><label>Quantity</label><input id="rfqQty" placeholder="300 MT"></div>
+    <div class="form-field"><label>Target price</label><input id="rfqTarget" placeholder="$1,150 / MT"></div>
+    <div class="form-field"><label>Incoterm / destination</label><input id="rfqInco" placeholder="CIF Jebel Ali"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRfq()">Publish (simulated)</button>
+    </div>
+  `);
+}
+
+function submitRfq() {
+  const title = ($('#rfqTitle') || {}).value || '';
+  if (!title.trim()) { toast('Please add a title for the requirement.'); return; }
+  const r = {
+    id: 'RFQ-' + (4822 + Math.floor(Math.random() * 60)),
+    cat: ($('#rfqCat') || {}).value || 'Agriculture',
+    country: 'Demo',
+    title: title.trim(),
+    buyer: 'Verified Buyer #NB-8842',
+    qty: (($('#rfqQty') || {}).value || '1 lot').trim(),
+    target: (($('#rfqTarget') || {}).value || 'Open').trim(),
+    incoterm: (($('#rfqInco') || {}).value || 'FOB').trim(),
+    days: 14,
+    verified: true
+  };
+  state.rfqs.unshift(r);
+  closeModal();
+  state.rfqFilter = 'All';
+  renderRfqs();
+  toast('Requirement published to the demo board.');
+}
+
+/* ============================================================
+   3. TERMINAL
+   ============================================================ */
+const term = {
+  sym: 'BASMATI 1121',
+  tf: '1D',
+  candles: [],
+  orderbook: { bids: [], asks: [] },
+  tape: [],
+  news: [],
+  timer: null,
+  inited: false
+};
+
+const TERM_NEWS = [
+  ['09:42', 'AGRI', 'Indian basmati export prices steady ahead of new crop arrivals.'],
+  ['09:18', 'FREIGHT', 'Panamax rates ease on quieter Pacific grain fixtures (demo).'],
+  ['08:55', 'ENERGY', 'Indonesian thermal coal cargoes hold firm on Asian utility demand.'],
+  ['08:31', 'RMG', 'Combed yarn inquiries pick up from European knitwear buyers.'],
+  ['08:04', 'LEATHER', 'Wet blue cowhide interest firm from Turkish footwear makers.'],
+  ['07:40', 'MACRO', 'USD index marginally softer; EM FX mixed in thin trade.'],
+  ['07:12', 'LOGISTICS', 'Rotterdam container dwell times improve for dry bulk (demo).']
+];
+
+const TERM_FREIGHT = [
+  ['Route', 'USD', 'Δ'],
+  ['Kandla → Jebel Ali', '18.4/MT', '+0.6%'],
+  ['Samarinda → Guangzhou', '9.8/MT', '-0.4%'],
+  ['Chattogram → Rotterdam', '42.0/MT', '+1.1%'],
+  ['Santos → Hamburg', '31.5/MT', '+0.2%'],
+  ['Fujairah → Singapore', '14.2/MT', '0.0%']
+];
+
+const TERM_MACRO = [
+  ['Metric', 'Value', 'Δ'],
+  ['USD Index (demo)', '104.2', '-0.12%'],
+  ['Brent (proxy)', '$78.4', '+0.31%'],
+  ['Baltic Dry (proxy)', '1,612', '+0.8%'],
+  ['EUR/USD', '1.084', '+0.05%'],
+  ['BDI 5TC Avg', '14,220', '-0.3%']
+];
+
+function initTerminal() {
+  if (!term.inited) {
+    term.inited = true;
+    term.news = TERM_NEWS.slice();
+    selectTermSymbol(term.sym, true);
+    renderTermTicker();
+    renderTermFreight();
+    renderTermMacro();
+    startTermLoop();
+    window.addEventListener('resize', () => { if (state.tab === 'terminal') drawTermChart(); });
+  } else {
+    renderTermTicker();
+    renderTermWatchlist();
+    drawTermChart();
+  }
+}
+
+function startTermLoop() {
+  if (term.timer) clearInterval(term.timer);
+  term.timer = setInterval(() => {
+    if (state.tab !== 'terminal') return;
+    tickLivePrices();
+    tickTermCandle();
+    renderTermTicker();
+    renderTermWatchlist();
+    renderTermKpis();
+    renderTermOrderbook();
+    renderTermTape();
+    drawTermChart();
+  }, 1300);
+}
+
+function tickLivePrices() {
+  LIVE_KEYS.forEach(k => {
+    const b = LIVE[k];
+    const drift = (Math.random() - 0.5) * 2 * b.vol * b.price;
+    b.price = Math.max(0.01, b.price + drift);
+  });
+  if (state.tab === 'marketplace') renderSnapshot();
+}
+
+function selectTermSymbol(sym, silent) {
+  if (!LIVE[sym]) return;
+  term.sym = sym;
+  buildCandles(sym);
+  term.orderbook = buildOrderbook(LIVE[sym].price);
+  term.tape = [];
+  for (let i = 0; i < 8; i++) term.tape.push(randomTrade(LIVE[sym].price, i));
+  if (!silent) {
+    renderTermWatchlist();
+    renderTermKpis();
+    renderTermOrderbook();
+    renderTermTape();
+    drawTermChart();
+  }
+}
+
+function buildCandles(sym) {
+  const base = LIVE[sym].price;
+  const volByTf = { '1D': 0.0035, '1W': 0.006, '1M': 0.011, '1Y': 0.024 };
+  const nByTf = { '1D': 78, '1W': 84, '1M': 90, '1Y': 96 };
+  const vol = volByTf[term.tf] || 0.004;
+  const n = nByTf[term.tf] || 80;
+  const out = [];
+  let p = base * (0.94 + Math.random() * 0.04);
+  for (let i = 0; i < n; i++) {
+    const drift = (base - p) * 0.012;
+    const o = p;
+    let c = p + drift + (Math.random() - 0.5) * base * vol;
+    c = Math.max(0.01, c);
+    const h = Math.max(o, c) + Math.random() * base * vol * 0.5;
+    const l = Math.max(0.01, Math.min(o, c) - Math.random() * base * vol * 0.5);
+    const v = Math.round(200 + Math.random() * 1800);
+    out.push({ o, h, l, c, v });
+    p = c;
+  }
+  // make final candle close at the live price
+  const last = out[out.length - 1];
+  last.c = base;
+  last.h = Math.max(last.h, base);
+  last.l = Math.min(last.l, base);
+  term.candles = out;
+}
+
+function tickTermCandle() {
+  if (!term.candles.length) return;
+  const base = LIVE[term.sym].price;
+  const last = term.candles[term.candles.length - 1];
+  last.c = base;
+  last.h = Math.max(last.h, base);
+  last.l = Math.min(last.l, base);
+  last.v = Math.max(80, last.v + Math.round((Math.random() - 0.5) * 220));
+}
+
+function buildOrderbook(price) {
+  const bids = [], asks = [];
+  const step = Math.max(price * 0.0005, 0.0001);
+  for (let i = 0; i < 8; i++) {
+    bids.push({ p: price - (i + 1) * step, q: Math.round(20 + Math.random() * 180) });
+    asks.push({ p: price + (i + 1) * step, q: Math.round(20 + Math.random() * 180) });
+  }
+  return { bids, asks };
+}
+
+function randomTrade(price, idx) {
+  const side = Math.random() > 0.5 ? 'B' : 'S';
+  const p = price * (1 + (Math.random() - 0.5) * 0.0008);
+  const q = Math.round(5 + Math.random() * 95);
+  const now = new Date();
+  const t = now.toISOString().slice(11, 19);
+  return { side, p, q, t };
+}
+
+function renderTermTicker() {
+  const el = $('#termTicker');
+  if (!el) return;
+  el.innerHTML = LIVE_KEYS.map(k => {
+    const b = LIVE[k];
+    const chg = ((b.price - b.open) / b.open * 100);
+    const up = chg >= 0;
+    const dec = b.price < 10 ? 2 : (b.price < 100 ? 1 : 0);
+    return `<span class="term-tick">${k.split(' ')[0]} <b>${b.price.toFixed(dec)}</b>
+      <span class="${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${chg.toFixed(2)}%</span></span>`;
+  }).join('');
+}
+
+function renderTermWatchlist() {
+  const el = $('#termWatchlist');
+  if (!el) return;
+  el.innerHTML = LIVE_KEYS.map(k => {
+    const b = LIVE[k];
+    const chg = ((b.price - b.open) / b.open * 100);
+    const up = chg >= 0;
+    const dec = b.price < 10 ? 2 : (b.price < 100 ? 1 : 0);
+    const active = k === term.sym;
+    return `<div class="watch-row ${active ? 'active' : ''}" onclick="selectTermSymbol('${k}')">
+      <div>
+        <div class="w-sym">${escapeHtml(k)}</div>
+        <div class="w-desc">${escapeHtml(b.desc)}</div>
+      </div>
+      <div>
+        <div class="w-px">${b.price.toFixed(dec)}</div>
+        <div class="w-chg ${up ? 'up' : 'down'}">${up ? '+' : ''}${chg.toFixed(2)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTermKpis() {
+  const el = $('#termKpis');
+  if (!el || !term.candles.length) return;
+  const data = term.candles;
+  const last = data[data.length - 1];
+  const first = data[0];
+  const high = Math.max(...data.map(d => d.h));
+  const low = Math.min(...data.map(d => d.l));
+  const open = first.o;
+  const change = last.c - open;
+  const pct = (change / open) * 100;
+  const up = change >= 0;
+  const dec = last.c < 10 ? 2 : (last.c < 100 ? 1 : 0);
+  const b = LIVE[term.sym];
+  const title = $('#termSymTitle');
+  const sub = $('#termSymSub');
+  if (title) title.textContent = term.sym + ' — ' + b.tag + ' BENCHMARK';
+  if (sub) sub.textContent = b.desc + ' · Unit: ' + b.unit + ' · Simulated order-book depth';
+
+  el.innerHTML = `
+    <div class="term-kpi"><span>OPEN</span><b>${open.toFixed(dec)}</b></div>
+    <div class="term-kpi"><span>HIGH</span><b>${high.toFixed(dec)}</b></div>
+    <div class="term-kpi"><span>LOW</span><b>${low.toFixed(dec)}</b></div>
+    <div class="term-kpi"><span>LAST</span><b>${last.c.toFixed(dec)}</b></div>
+    <div class="term-kpi"><span>CHANGE</span><b class="${up ? 'up' : 'down'}">${up ? '+' : ''}${pct.toFixed(2)}%</b></div>
+  `;
+}
+
+function renderTermOrderbook() {
+  const el = $('#termOrderbook');
+  if (!el) return;
+  const b = LIVE[term.sym];
+  const ob = buildOrderbook(b.price);
+  term.orderbook = ob;
+  const maxQ = Math.max(...ob.bids.map(x => x.q), ...ob.asks.map(x => x.q));
+  const dec = b.price < 10 ? 4 : 2;
+
+  const bidRows = ob.bids.map((x, i) => `
+    <div class="orderbook-row">
+      <span class="ob-bid">${x.p.toFixed(dec)}</span>
+      <span style="text-align:right;color:#9aa0b5">${x.q}</span>
+      <span style="position:relative;text-align:right;color:var(--up)">
+        <span style="position:absolute;right:0;top:0;bottom:0;background:rgba(0,214,146,.12);width:${(x.q / maxQ * 100).toFixed(0)}%;border-radius:2px"></span>
+        <span style="position:relative">${((x.q / 1000) * 100).toFixed(1)}%</span>
+      </span>
+    </div>`).join('');
+
+  const askRows = ob.asks.map((x, i) => `
+    <div class="orderbook-row">
+      <span class="ob-ask">${x.p.toFixed(dec)}</span>
+      <span style="text-align:right;color:#9aa0b5">${x.q}</span>
+      <span style="position:relative;text-align:right;color:var(--down)">
+        <span style="position:absolute;right:0;top:0;bottom:0;background:rgba(255,92,102,.12);width:${(x.q / maxQ * 100).toFixed(0)}%;border-radius:2px"></span>
+        <span style="position:relative">${((x.q / 1000) * 100).toFixed(1)}%</span>
+      </span>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--term-muted);text-transform:uppercase;letter-spacing:.07em;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span>BID</span><span>QTY</span><span>DEPTH</span>
+    </div>
+    ${bidRows}
+    <div style="text-align:center;color:var(--term-amber);font-size:11px;padding:6px 0;letter-spacing:.06em">SPREAD ${(ob.asks[0].p - ob.bids[0].p).toFixed(dec)}</div>
+    ${askRows}
+  `;
+}
+
+function renderTermTape() {
+  const el = $('#termTape');
+  if (!el) return;
+  const b = LIVE[term.sym];
+  const dec = b.price < 10 ? 4 : 2;
+  if (!term.tape.length) term.tape = [randomTrade(b.price, 0)];
+  el.innerHTML = term.tape.slice(0, 10).map(t => `
+    <div class="tape-row">
+      <span style="color:var(--term-muted)">${t.t}</span>
+      <span class="${t.side === 'B' ? 'up' : 'down'}">${t.side === 'B' ? 'BUY' : 'SELL'}</span>
+      <span>${t.p.toFixed(dec)}</span>
+      <span style="text-align:right;color:#9aa0b5">${t.q}</span>
+    </div>`).join('');
+}
+
+function pushTermTape() {
+  const b = LIVE[term.sym];
+  term.tape.unshift(randomTrade(b.price, 0));
+  if (term.tape.length > 12) term.tape.pop();
+}
+
+function renderTermNews() {
+  const el = $('#termNews');
+  if (!el) return;
+  el.innerHTML = term.news.slice(0, 6).map(n => `
+    <div class="term-news-item">
+      <span class="tn-time">${n[0]}</span>
+      <span class="tn-tag">${n[1]}</span>
+      ${escapeHtml(n[2])}
+    </div>`).join('');
+}
+
+function renderTermFreight() {
+  const el = $('#termFreight');
+  if (!el) return;
+  el.innerHTML = TERM_FREIGHT.map((row, i) => row.map((cell, j) => {
+    if (i === 0) return `<span class="tm-h">${cell}</span>`;
+    if (j === 1) return `<span style="text-align:right">${cell}</span>`;
+    if (j === 2) {
+      const up = cell.startsWith('+');
+      const down = cell.startsWith('-');
+      return `<span class="${up ? 'up' : down ? 'down' : 'flat'}" style="text-align:right">${cell}</span>`;
+    }
+    return `<span>${cell}</span>`;
+  }).join('')).join('');
+}
+
+function renderTermMacro() {
+  const el = $('#termMacro');
+  if (!el) return;
+  el.innerHTML = TERM_MACRO.map((row, i) => row.map((cell, j) => {
+    if (i === 0) return `<span class="tm-h">${cell}</span>`;
+    if (j === 1) return `<span style="text-align:right">${cell}</span>`;
+    if (j === 2) {
+      const up = cell.startsWith('+');
+      const down = cell.startsWith('-');
+      return `<span class="${up ? 'up' : down ? 'down' : 'flat'}" style="text-align:right">${cell}</span>`;
+    }
+    return `<span>${cell}</span>`;
+  }).join('')).join('');
+}
+
+function setTermTimeframe(tf, btn) {
+  term.tf = tf;
+  $$('.tf-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  buildCandles(term.sym);
+  renderTermKpis();
+  drawTermChart();
+}
+
+function executeTermCmd() {
+  const inp = $('#termCmdInput');
+  if (!inp) return;
+  const raw = inp.value.trim().toUpperCase();
+  inp.value = '';
+  if (!raw) return;
+  let cmd = raw;
+  if (cmd.startsWith('GO ')) cmd = cmd.slice(3).trim();
+
+  const direct = LIVE_KEYS.find(k => k.includes(cmd));
+  if (direct) { selectTermSymbol(direct); return; }
+  const alias = LIVE_ALIASES[cmd];
+  if (alias) { selectTermSymbol(alias); return; }
+  const partial = LIVE_KEYS.find(k => k.split(' ').some(w => w.startsWith(cmd)));
+  if (partial) { selectTermSymbol(partial); return; }
+  toast('Unknown demo symbol: ' + raw);
+}
+
+/* ---------- terminal chart ---------- */
+function drawTermChart() {
+  const wrap = $('#termChartWrap');
+  if (!wrap) return;
+  let cv = wrap.querySelector('canvas');
+  if (!cv) {
+    cv = document.createElement('canvas');
+    wrap.appendChild(cv);
+  }
+  const rect = wrap.getBoundingClientRect();
+  const W = Math.max(300, Math.floor(rect.width - 28));
+  const H = 340;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  cv.style.width = W + 'px';
+  cv.style.height = H + 'px';
+
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const data = term.candles;
+  if (!data || !data.length) return;
+
+  const padL = 6, padR = 66, padT = 14, padB = 28;
+  const cw = W - padL - padR;
+  const ch = H - padT - padB;
+
+  let hi = -Infinity, lo = Infinity, maxV = 0;
+  data.forEach(d => {
+    hi = Math.max(hi, d.h);
+    lo = Math.min(lo, d.l);
+    maxV = Math.max(maxV, d.v);
+  });
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const pad = (hi - lo) * 0.08;
+  hi += pad; lo -= pad;
+
+  const y = v => padT + (hi - v) / (hi - lo) * ch;
+  const dec = LIVE[term.sym].price < 10 ? 4 : 2;
+
+  // grid + price labels
+  ctx.strokeStyle = 'rgba(255,255,255,.06)';
+  ctx.lineWidth = 1;
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#7C829A';
+  for (let i = 0; i <= 4; i++) {
+    const yy = padT + (ch / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + cw, yy); ctx.stroke();
+    const val = hi - (hi - lo) * (i / 4);
+    ctx.fillText(val.toFixed(dec), padL + cw + 8, yy + 3);
+  }
+
+  const step = cw / data.length;
+  const bw = Math.max(1.5, Math.min(9, step * 0.62));
+
+  // volume
+  data.forEach((d, i) => {
+    const x = padL + i * step + step / 2;
+    const vh = (d.v / maxV) * (ch * 0.16);
+    ctx.fillStyle = d.c >= d.o ? 'rgba(0,214,146,.16)' : 'rgba(255,92,102,.16)';
+    ctx.fillRect(x - bw / 2, padT + ch - vh, bw, vh);
+  });
+
+  // candles
+  data.forEach((d, i) => {
+    const x = padL + i * step + step / 2;
+    const up = d.c >= d.o;
+    const col = up ? '#00D692' : '#FF5C66';
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x, y(d.h));
+    ctx.lineTo(x, y(d.l));
+    ctx.stroke();
+    const top = y(Math.max(d.o, d.c));
+    const bot = y(Math.min(d.o, d.c));
+    ctx.fillRect(x - bw / 2, top, bw, Math.max(1, bot - top));
+  });
+
+  // last price line + tag
+  const last = data[data.length - 1];
+  const ly = y(last.c);
+  ctx.strokeStyle = 'rgba(255,216,74,.55)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + cw, ly); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const tagW = 58, tagH = 16;
+  ctx.fillStyle = '#FFD84A';
+  ctx.fillRect(padL + cw + 4, ly - tagH / 2, tagW, tagH);
+  ctx.fillStyle = '#0E0E14';
+  ctx.fillText(last.c.toFixed(dec), padL + cw + 9, ly + 3);
+
+  // time axis
+  ctx.fillStyle = '#7C829A';
+  ctx.font = '9.5px "JetBrains Mono", monospace';
+  const labels = term.tf === '1D'
+    ? ['09:30', '11:00', '12:30', '14:00', '15:30']
+    : term.tf === '1W'
+      ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+      : term.tf === '1M'
+        ? ['W1', 'W2', 'W3', 'W4', 'Now']
+        : ['Q1', 'Q2', 'Q3', 'Q4', 'Now'];
+  labels.forEach((lab, i) => {
+    const x = padL + (cw / (labels.length - 1)) * i;
+    ctx.fillText(lab, Math.min(x, padL + cw - 18), H - 8);
+  });
+}
+
+/* ============================================================
+   4. TRADE HUB
+   ============================================================ */
+const ORDER_STAGES = ['Inquiry', 'Quote', 'Contract', 'Production', 'Shipping', 'Customs', 'Delivered'];
+
+function renderTradeHub() {
+  const list = $('#orderList');
+  const detail = $('#orderDetail');
+  if (!list || !detail) return;
+
+  list.innerHTML = state.orders.map((o, i) => {
+    const active = i === state.selectedOrderIdx;
+    const segs = ORDER_STAGES.map((_, s) => {
+      const cls = s < o.stage ? 'done' : s === o.stage ? 'current' : '';
+      return `<span class="stage-seg ${cls}"></span>`;
+    }).join('');
+    return `<div class="order-card ${active ? 'active' : ''}" onclick="selectOrder(${i})">
+      <div class="mono" style="font-size:10px;color:var(--muted);display:flex;justify-content:space-between">
+        <span>${escapeHtml(o.id)}</span><span>${escapeHtml(o.updated)}</span>
+      </div>
+      <h4>${escapeHtml(o.title)}</h4>
+      <div class="oc-meta"><span>${escapeHtml(o.partner)}</span><span>${money(o.value)}</span></div>
+      <div class="stage-track">${segs}</div>
+      <div class="mono" style="font-size:10px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between">
+        <span>${escapeHtml(o.incoterm)}</span>
+        <span style="color:var(--blue);font-weight:600">${ORDER_STAGES[o.stage] || '—'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const o = state.orders[state.selectedOrderIdx];
+  if (!o) { detail.innerHTML = ''; return; }
+
+  const steps = ORDER_STAGES.map((name, s) => {
+    const cls = s < o.stage ? 'done' : s === o.stage ? 'current' : '';
+    return `<div class="j-step ${cls}">
+      <div class="js-num">STEP ${String(s + 1).padStart(2, '0')}</div>
+      <b>${name}</b>
+    </div>`;
+  }).join('');
+
+  const timeline = ORDER_STAGES.map((name, s) => {
+    const done = s < o.stage;
+    const current = s === o.stage;
+    return `<li class="${done ? 'done' : current ? 'current' : ''}">
+      <div class="tl-time">${done ? 'Completed' : current ? 'In progress' : 'Pending'}</div>
+      <div class="tl-title">${name}</div>
+    </li>`;
+  }).join('');
+
+  const costs = [
+    ['Product value', o.value],
+    ['Freight &amp; handling (est.)', Math.round(o.value * 0.045)],
+    ['Inspection &amp; sampling', Math.round(o.value * 0.004)],
+    ['Customs &amp; documentation', Math.round(o.value * 0.006)],
+    ['Neoport platform charge', Math.round(o.value * 0.0015)]
+  ];
+  const total = costs.reduce((a, b) => a + b[1], 0);
+
+  detail.innerHTML = `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <div class="mono" style="font-size:10.5px;color:var(--muted);letter-spacing:.06em">${escapeHtml(o.id)}</div>
+          <h3 style="font-size:22px;margin:4px 0">${escapeHtml(o.title)}</h3>
+          <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(o.partner)} · ${escapeHtml(o.incoterm)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="mono" style="font-size:10px;color:var(--muted);text-transform:uppercase">Contract value (demo)</div>
+          <div style="font-family:var(--mono);font-size:22px;font-weight:700">${money(o.value)}</div>
+        </div>
+      </div>
+      <div class="journey-steps">${steps}</div>
+    </div>
+
+    <div class="detail-sections" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <h3>Stage timeline</h3>
+        <ul class="timeline">${timeline}</ul>
+      </div>
+      <div class="panel">
+        <h3>Cost breakdown (illustrative)</h3>
+        <table class="cost-table">
+          <thead><tr><th>Line item</th><th>USD</th></tr></thead>
+          <tbody>
+            ${costs.map(c => `<tr><td>${c[0]}</td><td>${money(c[1])}</td></tr>`).join('')}
+            <tr class="total"><td>Total</td><td>${money(total)}</td></tr>
+          </tbody>
+        </table>
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-top:10px">DEMO NUMBERS · NO HIDDEN FEES MODEL</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Documents (demo)</h3>
+      <table class="spec-table">
+        <tr><td>Commercial Invoice</td><td>${o.stage >= 2 ? 'Issued (demo)' : 'Pending'}</td></tr>
+        <tr><td>Packing List</td><td>${o.stage >= 2 ? 'Issued (demo)' : 'Pending'}</td></tr>
+        <tr><td>Certificate of Origin</td><td>${o.stage >= 3 ? 'Issued (demo)' : 'Pending'}</td></tr>
+        <tr><td>Inspection Report</td><td>${o.stage >= 3 ? 'Issued (demo)' : 'Pending'}</td></tr>
+        <tr><td>Bill of Lading</td><td>${o.stage >= 4 ? 'Issued (demo)' : 'Pending'}</td></tr>
+      </table>
+    </div>
+  `;
+}
+
+function selectOrder(i) {
+  state.selectedOrderIdx = i;
+  renderTradeHub();
+}
+
+/* ============================================================
+   5. LOGISTICS
+   ============================================================ */
+const SHIP_MILESTONES = [
+  'Booking confirmed',
+  'Loaded on vessel',
+  'Departed origin port',
+  'In transit',
+  'Arrival at destination',
+  'Customs clearance',
+  'Delivered'
+];
+
+function renderLogistics() {
+  const list = $('#shipmentList');
+  if (!list) return;
+
+  list.innerHTML = state.shipments.map((s, i) => {
+    const active = i === state.selectedShipmentIdx;
+    return `<div class="ship-card ${active ? 'active' : ''}" onclick="selectShipment(${i})">
+      <div class="sc-id"><span>${escapeHtml(s.id)}</span><span>${escapeHtml(s.status)}</span></div>
+      <h4>${escapeHtml(s.route)}</h4>
+      <div class="sc-route">${escapeHtml(s.cargo)}</div>
+      <div class="progress"><i style="width:${s.progress}%"></i></div>
+      <div class="mono" style="font-size:10.5px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between">
+        <span>ETA ${escapeHtml(s.eta)}</span><span>${s.progress}%</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // timeline below the map
+  const s = state.shipments[state.selectedShipmentIdx];
+  let tl = $('#shipTimeline');
+  if (!tl) {
+    tl = document.createElement('div');
+    tl.id = 'shipTimeline';
+    tl.className = 'map-panel';
+    tl.style.marginTop = '16px';
+    const mapPanel = list.closest('.log-layout').querySelector('.map-panel');
+    mapPanel.parentElement.appendChild(tl);
+  }
+  if (s) {
+    const reached = Math.round(s.progress / 100 * (SHIP_MILESTONES.length - 1));
+    tl.innerHTML = `
+      <div class="eyebrow" style="color:var(--yellow);margin-bottom:10px">SHIPMENT MILESTONES · DEMO</div>
+      <ul class="timeline" style="margin-top:0">
+        ${SHIP_MILESTONES.map((name, i) => {
+          const done = i < reached;
+          const current = i === reached;
+          return `<li class="${done ? 'done' : current ? 'current' : ''}">
+            <div class="tl-time">${done ? 'Completed' : current ? 'Current' : 'Pending'}</div>
+            <div class="tl-title">${name}</div>
+          </li>`;
+        }).join('')}
+      </ul>
+    `;
+  }
+
+  const title = $('#mapTitle');
+  if (title && s) title.textContent = `${s.route} · ${s.id}`;
+  const originLabel = $('#mapOriginLabel');
+  const destLabel = $('#mapDestLabel');
+  if (originLabel && s) originLabel.textContent = s.origin;
+  if (destLabel && s) destLabel.textContent = s.dest;
+}
+
+function selectShipment(i) {
+  state.selectedShipmentIdx = i;
+  renderLogistics();
+}
+
+function trackContainer() {
+  const inp = $('#trackInput');
+  if (!inp) return;
+  const q = inp.value.trim().toUpperCase();
+  if (!q) { toast('Enter a demo container or BL number.'); return; }
+  const idx = state.shipments.findIndex(s => s.id.toUpperCase().includes(q) || q.includes(s.id.toUpperCase()));
+  if (idx === -1) {
+    toast('No demo shipment matches “' + q + '”. Try NP-CNT-884120 or NP-BL-44109.');
+    return;
+  }
+  state.selectedShipmentIdx = idx;
+  renderLogistics();
+  toast('Tracking demo shipment ' + state.shipments[idx].id + '.');
+}
+
+/* ============================================================
+   6. INTELLIGENCE
+   ============================================================ */
+const INTEL = [
+  ['AGRI', 'Moisture matters more than origin in basmati procurement', 'How export-grade specifications and ageing windows change landed cost more than headline FOB quotes.', '6 min'],
+  ['LEATHER', 'Wet blue grading: what a 0.2 mm difference costs', 'A practical look at hide thickness, selection and inspection risk across South Asian tanneries.', '5 min'],
+  ['ENERGY', 'Coal calorific value and the freight penalty', 'Why NAR specs and ash content drive demurrage risk more than the quoted per-tonne price.', '7 min'],
+  ['RMG', 'Yarn count, lead time and the hidden cost of sampling', 'A buyer-side checklist for combed cotton yarn procurement across Bangladesh and India.', '5 min'],
+  ['LOGISTICS', 'Incoterm selection for containerised leather', 'When CIF saves money — and when it quietly transfers risk back to the buyer.', '4 min'],
+  ['MARKET', 'Why anonymous supplier identities reduce arbitrage leaks', 'The infrastructure argument for keeping discovery, verification and transaction history in one rail.', '8 min']
+];
+
+function renderIntelligence() {
+  const grid = $('#intelGrid');
+  if (!grid) return;
+  grid.innerHTML = INTEL.map((c, i) => `
+    <article class="intel-card">
+      <span class="badge badge-blue">${escapeHtml(c[0])}</span>
+      <h3>${escapeHtml(c[1])}</h3>
+      <p>${escapeHtml(c[2])}</p>
+      <div class="ic-meta"><span>NEOPORT RESEARCH · DEMO</span><span>${escapeHtml(c[3])} read</span></div>
+    </article>
+  `).join('');
+}
+
+/* ============================================================
+   7. ACCOUNT
+   ============================================================ */
+function renderAccount() {
+  const reg = $('#supplierRegistry');
+  const hist = $('#inquiryHistory');
+  if (!reg || !hist) return;
+
+  const suppliers = {};
+  PRODUCTS.forEach(p => {
+    if (!suppliers[p.supplier]) {
+      suppliers[p.supplier] = { id: p.supplier, countries: new Set(), cats: new Set(), verified: false, lots: 0, ratingSum: 0 };
+    }
+    const s = suppliers[p.supplier];
+    s.countries.add(p.country);
+    s.cats.add(p.cat);
+    s.verified = s.verified || p.verified;
+    s.lots++;
+    s.ratingSum += parseFloat(p.rating);
+  });
+
+  const rows = Object.values(suppliers).sort((a, b) => b.lots - a.lots);
+  reg.innerHTML = rows.map(s => `
+    <div class="supplier-row">
+      <div>
+        <div class="sr-id">${escapeHtml(s.id)}</div>
+        <div class="sr-meta">${[...s.countries].join(' · ')} — ${[...s.cats].join(', ')}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="badge ${s.verified ? 'badge-green' : 'badge-line'}">${s.verified ? '✓ VERIFIED' : 'STANDARD'}</div>
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-top:4px">${s.lots} lots · ★ ${(s.ratingSum / s.lots).toFixed(1)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  hist.innerHTML = state.inquiries.map(i => `
+    <tr>
+      <td>${escapeHtml(i.ref)}</td>
+      <td>${escapeHtml(i.item)} · ${escapeHtml(i.supplier)} · ${escapeHtml(i.date)} · <strong>${escapeHtml(i.status)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   COMMAND PALETTE
+   ============================================================ */
+let paletteItems = [];
+let paletteSel = 0;
+
+function buildPaletteIndex() {
+  const items = [];
+  const navNames = {
+    marketplace: 'Marketplace', rfqs: 'Buyer Requirements', terminal: 'Neoport Terminal',
+    tradehub: 'Trade Hub', logistics: 'Logistics', intelligence: 'Intelligence', account: 'Account'
+  };
+  Object.entries(navNames).forEach(([key, label]) => {
+    items.push({ type: 'nav', label, sub: 'Go to page', code: key.slice(0, 2).toUpperCase(), action: () => switchTab(key) });
+  });
+  items.push({ type: 'action', label: 'Post a requirement', sub: 'Buyer RFQ board', code: 'RFQ', action: () => { switchTab('rfqs'); openPostRfqModal(); } });
+  items.push({ type: 'action', label: 'Replay intro', sub: 'Loading animation', code: 'LD', action: () => replayLoader() });
+
+  PRODUCTS.forEach(p => {
+    items.push({
+      type: 'product',
+      label: p.name,
+      sub: `${p.cat} · ${p.country} · ${p.priceType === 'request' ? 'Price on request' : p.price + p.unit}`,
+      code: p.cat.slice(0, 2).toUpperCase(),
+      action: () => { switchTab('marketplace'); openDetail(p.id); }
+    });
+  });
+  return items;
+}
+
+let PALETTE_INDEX = null;
+
+function openPalette() {
+  if (!PALETTE_INDEX) PALETTE_INDEX = buildPaletteIndex();
+  const back = $('#paletteBack');
+  back.classList.add('open');
+  const inp = $('#paletteInput');
+  inp.value = '';
+  renderPalette();
+  setTimeout(() => inp.focus(), 30);
+}
+
+function closePalette() {
+  $('#paletteBack').classList.remove('open');
+}
+
+function renderPalette() {
+  const q = ($('#paletteInput').value || '').trim().toLowerCase();
+  const list = $('#paletteList');
+  const source = PALETTE_INDEX || (PALETTE_INDEX = buildPaletteIndex());
+
+  paletteItems = source.filter(it => {
+    if (!q) return it.type !== 'product';
+    return (it.label + ' ' + it.sub).toLowerCase().includes(q);
+  }).slice(0, 40);
+
+  if (!paletteItems.length) {
+    list.innerHTML = `<div class="palette-empty">No matches for “${escapeHtml(q)}”.</div>`;
+    return;
+  }
+  paletteSel = clamp(paletteSel, 0, paletteItems.length - 1);
+  list.innerHTML = paletteItems.map((it, i) => `
+    <div class="palette-item ${i === paletteSel ? 'sel' : ''}" onclick="runPaletteItem(${i})">
+      <span class="pi-ico">${escapeHtml(it.code)}</span>
+      <div style="flex:1;min-width:0">
+        <div>${escapeHtml(it.label)}</div>
+        <div class="pi-sub">${escapeHtml(it.sub)}</div>
+      </div>
+      <span class="mono" style="font-size:10px;color:var(--muted)">${it.type === 'product' ? 'LOT' : it.type === 'nav' ? 'PAGE' : 'RUN'}</span>
+    </div>
+  `).join('');
+}
+
+function paletteKey(e) {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    paletteSel = Math.min(paletteItems.length - 1, paletteSel + 1);
+    renderPalette();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    paletteSel = Math.max(0, paletteSel - 1);
+    renderPalette();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    runPaletteItem(paletteSel);
+  } else if (e.key === 'Escape') {
+    closePalette();
+  }
+}
+
+function runPaletteItem(i) {
+  const it = paletteItems[i];
+  if (!it) return;
+  closePalette();
+  setTimeout(() => it.action(), 30);
+}
+
+/* ============================================================
+   KEYBOARD SHORTCUTS
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if ($('#paletteBack').classList.contains('open')) closePalette();
+    else openPalette();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if ($('#paletteBack').classList.contains('open')) { closePalette(); return; }
+    if ($('#modalBack').classList.contains('open')) { closeModal(); return; }
+    if ($('#detailOverlay').classList.contains('open')) { closeDetail(); return; }
+  }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot() {
+  initMarketplace();
+  renderRfqs();
+  renderTradeHub();
+  renderLogistics();
+  renderIntelligence();
+  renderAccount();
+  renderTermNews();
+}
+boot();
+
+/* keep the marketplace snapshot alive even when terminal is not active */
+setInterval(() => {
+  if (state.tab !== 'terminal') {
+    tickLivePrices();
+    if (state.tab === 'marketplace') renderSnapshot();
+  }
+}, 2200);
+</script>
+</body>
+</html>
