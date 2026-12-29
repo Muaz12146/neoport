@@ -433,6 +433,7 @@ h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-.03em}
 .nl-box .nl-rope{animation-name:nlRope}@keyframes nlRope{0%,70%{opacity:1}100%{opacity:0}}
 @keyframes nlSail{to{transform:translateX(130px)}}@keyframes nlWave{to{transform:translateX(-20px)}}
 @media(prefers-reduced-motion:reduce){.nl *{animation:none!important}.nl-rope{display:none}}</style>
+<style>.nc{display:flex;gap:6px}.nc-b{position:relative;width:36px;height:36px;border-radius:8px;border:1px solid var(--line-dark);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}.nc-b svg{width:18px;height:18px;fill:none;stroke:#101016;stroke-width:2}.nc-b i{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font:700 10px/16px var(--mono);width:16px;border-radius:8px}.nc-b i[hidden]{display:none}.nc-p{position:fixed;top:110px;right:16px;width:min(320px,92vw);background:#fff;color:#101016;border:1px solid var(--line-dark);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:1000;padding:14px;font-size:13px}.nc-p p{padding:8px 0;border-top:1px solid var(--line-dark)}#ncLog{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0}#ncLog div{padding:7px 10px;border-radius:8px;max-width:85%}.them{background:#f0f0f5;align-self:flex-start}.me{background:var(--blue);color:#fff;align-self:flex-end}.nc-in{display:flex;gap:6px}.nc-in input{flex:1;min-width:0;padding:7px;border:1px solid var(--line-dark);border-radius:6px}.nc-in button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:0 12px;cursor:pointer}</style>
 </head>
 <body>
 <div id="loader">
@@ -1219,6 +1220,24 @@ const btn=document.createElement('button');btn.textContent='Show prices in BDT';
 btn.style.cssText='position:fixed;left:16px;bottom:16px;z-index:900;padding:9px 14px;border-radius:999px;border:0;background:#101016;color:#fff;font-size:12px;cursor:pointer';
 btn.onclick=()=>{bdt=!bdt;btn.textContent=bdt?'Show prices in USD':'Show prices in BDT';applyMarketFilters();compare();};
 document.body.appendChild(btn);compare();
+})();
+</script>
+<script>
+(function(){
+const post=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('+ Post Requirement'));
+const wrap=document.createElement('div');wrap.className='nc';
+wrap.innerHTML=`<button class="nc-b" data-p="ncN" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg><i id="ncC">3</i></button>
+<button class="nc-b" data-p="ncM" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>`;
+post.before(wrap);
+const box=document.createElement('div');
+box.innerHTML=`<div class="nc-p" id="ncN" hidden><h4>Notifications</h4><p>New sample quote for your basmati requirement.</p><p>Demo order NP-CNT-884120: inspection passed.</p><p>Price alert: cotton yarn moved today (simulated).</p></div>
+<div class="nc-p" id="ncM" hidden><h4>Chat · Supplier #NP-1048 (demo)</h4><div id="ncLog"><div class="them">Hello, how many tonnes do you need?</div></div><div class="nc-in"><input id="ncI" placeholder="Write a message" aria-label="Message"><button id="ncS">Send</button></div></div>`;
+document.body.append(...box.children);
+const $=i=>document.getElementById(i);
+wrap.onclick=e=>{const b=e.target.closest('.nc-b');if(!b)return;['ncN','ncM'].forEach(i=>$(i).hidden=i!==b.dataset.p||!$(i).hidden);if(b.dataset.p==='ncN')$('ncC').hidden=true;};
+function add(t,c){const d=document.createElement('div');d.className=c;d.textContent=t;$('ncLog').append(d);$('ncLog').scrollTop=1e6;}
+function send(){const v=$('ncI').value.trim();if(!v)return;add(v,'me');$('ncI').value='';setTimeout(()=>add('Thanks. This is an automated demo reply; no supplier receives it.','them'),700);}
+$('ncS').onclick=send;$('ncI').onkeydown=e=>{if(e.key==='Enter')send();};
 })();
 </script>
 </body>
