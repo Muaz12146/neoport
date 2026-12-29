@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="tdm-reservation" content="1">
+<meta name="author" content="Abdullah Al Anas">
+<meta name="copyright" content="© 2026 Abdullah Al Anas. All rights reserved.">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<style>body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}</style>
+<script>["contextmenu","copy","cut","dragstart"].forEach(function(t){document.addEventListener(t,function(e){var n=e.target.nodeType===1?e.target:e.target.parentElement;if(!n||!n.closest("input,textarea,[contenteditable]"))e.preventDefault()})})</script>
+
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Neoport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1313,5 +1320,76 @@ const send=()=>{const v=input.value.trim();if(!v)return;add(v,'me');input.value=
 btn.onclick=send;input.onkeydown=e=>{if(e.key==='Enter')send();};
 })();
 </script>
+<style id="mobile-fix">
+@media(max-width:720px){
+html,body{overflow-x:clip;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:120px}
+.page-wrap{padding-left:14px!important;padding-right:14px!important}
+.view *{min-width:0}
+.mk-body,.th-layout,.log-lower,.detail-grid,.detail-sections,.acc-layout,.com-layout,.intel-hero,.intel-grid,.rfq-grid,.prod-grid,.pillars,.partner-grid,.tools,.blog-card,.term-layout,.term-bottom-grid{grid-template-columns:minmax(0,1fr)!important}
+.mk-body.sell #mkSellBody{grid-template-columns:minmax(0,1fr)}
+.mk-filters,.sell-form{grid-template-columns:minmax(0,1fr)!important}
+.intel-hero{padding:22px}
+h1,h2,h3,h4,p,td,th,.lede{overflow-wrap:break-word}
+.panel,#vOut,#supplierRegistry,.tl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.util-bar{overflow-x:auto;padding:7px 14px;scrollbar-width:none}
+.demo-strip,.term-top-strip{flex-wrap:wrap;gap:4px 12px;padding:7px 14px;white-space:normal}
+.header-inner{padding:8px 12px!important;gap:6px;flex-wrap:wrap;height:auto}
+.brand-lockup svg{height:22px}
+.header-right{gap:4px}
+.header-right .btn-primary{font-size:0;padding:0 9px;min-height:40px}
+.header-right .btn-primary::after{content:"+ Post";font-size:13px}
+.nc-b{width:36px;height:40px}
+.nc{gap:4px}
+#curBtn{position:static!important;min-height:40px;padding:0 8px!important;white-space:nowrap;font-size:0!important}
+#curBtn::after{content:attr(data-short);font-size:12px;font-weight:700}
+.main-nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:0 24px 0 0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.main-nav::-webkit-scrollbar{display:none}
+.nav-tab{min-height:40px;flex:none;scroll-snap-align:start}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:42px}
+.btn,.cat-pill,.mode-btn,.tf-btn,.mk-sort,.filter-reset,.term-cmd-bar button{min-height:40px}
+.f-opt{min-height:36px}
+.mk-search-row{flex-wrap:wrap}
+.mk-search-box{flex:1 1 200px}
+.hero-content{padding-top:28px;padding-bottom:64px}
+.hero-scrim{background:rgba(13,13,16,.7)}
+.hero-map-tag{left:14px;right:14px;flex-wrap:wrap}
+.log-legend{left:14px;right:14px;flex-wrap:wrap;gap:6px 12px}
+.log-band-overlay{padding:14px}
+.detail-topbar{padding:10px 12px;flex-wrap:wrap}
+.detail-inner{padding:16px 14px 80px}
+.detail-info h1{font-size:26px}
+.trust-pillars,.rfq-specs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rfq-top,.rfq-foot{flex-wrap:wrap}
+.modal-back{padding:12px}
+.modal{max-height:85dvh;padding:18px}
+.modal-actions{flex-wrap:wrap}
+.palette-back{padding:12px}
+.nc-p{left:12px;right:12px!important;width:auto!important;max-height:65dvh;overflow-y:auto}
+#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 24px)}
+}
+</style>
+<script>
+(function(){
+const b=[...document.querySelectorAll('body>button')].find(x=>x.textContent.includes('prices in'));
+const right=document.querySelector('.header-right'),mq=matchMedia('(max-width:720px)');
+if(b&&right){b.id='curBtn';
+const label=()=>{const t=b.textContent.includes('BDT')?'৳ BDT':'$ USD';b.dataset.short=t;b.setAttribute('aria-label',b.textContent)};
+const place=()=>mq.matches?right.prepend(b):document.body.appendChild(b);
+label();place();mq.addEventListener('change',place);b.addEventListener('click',label);}
+const nav=document.querySelector('.main-nav'),orig=window.switchTab;
+const center=()=>{const a=nav&&nav.querySelector('.active');if(a&&mq.matches)nav.scrollTo({left:a.offsetLeft-nav.offsetLeft-40,behavior:'smooth'})};
+document.addEventListener('click',()=>setTimeout(center,60));
+})();
+</script>
+<footer style="position:relative;padding:16px;text-align:center;font:13px/1.6 sans-serif">
+<p>© 2026 Abdullah Al Anas. All rights reserved. Private prototype.</p>
+<p><strong>Investor demo.</strong> Neoport is a mock prototype. Listings, companies, prices and figures are for demonstration only. No money or commission is taken. This is not an offer to sell or an investment offer.</p>
+<p>Access is intended only for the founders and prospective investors. Contact: <a href="mailto:abdullahalanas097@gmail.com">abdullahalanas097@gmail.com</a></p>
+<details><summary>Copyright</summary><ul style="text-align:left;max-width:600px;margin:8px auto"><li>The original text, design, code and images of this website belong to Abdullah Al Anas.</li><li>Copying, republishing or selling them needs prior written permission.</li><li>Third-party names, libraries and material belong to their owners.</li></ul></details>
+<details><summary>Terms and conditions</summary><ul style="text-align:left;max-width:600px;margin:8px auto"><li>By using this website you accept these terms. If you do not accept them, do not use it.</li><li>Use it only for lawful purposes and give accurate information.</li><li>You are responsible for what you post and must have the right to post it.</li><li>Listings, prices, ratings and market figures may be demonstration or simulated data. They are not offers or trading, financial or legal advice. Verify everything before acting.</li><li>Deals between users are their own responsibility. The owner does not guarantee any user, product or payment.</li><li>The owner may remove content or refuse access.</li><li>The website is provided as is. To the extent the law allows, the owner is not liable for losses from using it.</li><li>These terms are governed by the laws of Bangladesh.</li><li>The terms may be updated by publishing a new version here.</li></ul></details>
+<details><summary>No AI, scraping or attacks</summary><ul style="text-align:left;max-width:600px;margin:8px auto"><li>Without prior written permission you may not scrape, crawl, mirror or bulk-collect any content.</li><li>You may not use any content to train, test or feed an AI system. Text and data mining rights are reserved.</li><li>You may not attack, probe, overload, reverse engineer or bypass the security of this website.</li></ul></details>
+<details><summary>Privacy</summary><ul style="text-align:left;max-width:600px;margin:8px auto"><li>Do not enter passwords, payment details or other sensitive information.</li><li>The hosting provider and outside services that load parts of this page may receive technical data such as your IP address and browser type.</li><li>Email abdullahalanas097@gmail.com if you want information about your data or want it removed.</li></ul></details>
+</footer>
 </body>
 </html>
