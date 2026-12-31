@@ -481,7 +481,7 @@ h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-.03em}
 <button class="nav-tab" data-tab="logistics">Logistics</button>
 <button class="nav-tab" data-tab="intelligence">Intelligence</button>
 <button class="nav-tab" data-tab="community">Community</button>
-<button class="nav-tab" data-tab="tools">Tools</button><button class="nav-tab" data-tab="pricing">Pricing</button><button class="nav-tab" data-tab="about">About</button>
+<button class="nav-tab" data-tab="services">Services</button><button class="nav-tab" data-tab="tools">Tools</button><button class="nav-tab" data-tab="pricing">Pricing</button><button class="nav-tab" data-tab="about">About</button>
 </nav>
 <div class="header-right">
 <button class="cmd-trigger" onclick="openPalette()"><span>Search demo listings…</span><kbd>⌘K</kbd></button>
@@ -644,6 +644,7 @@ show(0);});</script>
 <div class="page-wrap" style="padding:8px 20px 40px"><h2>Suppliers and exporters we want to serve</h2><p>Target customers. None is a current Neoport customer or partner.</p><div class="tg"><div><b>Square Textiles</b><br><small>Yarn</small></div><div><b>Beximco</b><br><small>Textiles and garments</small></div><div><b>Ha-Meem Group</b><br><small>Garments</small></div><div><b>ACI</b><br><small>Agribusiness and food</small></div></div></div>
 </section>
 <!-- LOGISTICS -->
+<section id="view-services" class="view"><div class="page-wrap svc"><h1>Services</h1><p>Extra help for your order. These are planned services: requests are saved on this device only and are not sent yet.</p><div id="svcList"></div></div></section>
 <section id="view-logistics" class="view">
 <div class="demo-strip"><span>LOGISTICS &amp; TRACKING · SIMULATED CORRIDORS · NO LIVE AIS OR CARRIER INTEGRATION</span><span>DEMO TELEMETRY</span></div>
 <div class="log-map-band">
@@ -1283,6 +1284,8 @@ if(maps.log&&maps.log.root)maps.log.root.dispose();maps.log=null;
 box.innerHTML='';const cv=document.createElement('canvas');cv.style.cssText='display:block;width:100%;height:100%';box.appendChild(cv);
 const g=cv.getContext('2d'),land=new Path2D(window.NP_PATH),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view={z:1,x:0,y:0};
+const SHIP_COL=['#FFD84A','#4FD1C5','#FF8A65','#B794F4'];
+const LABEL={Rotterdam:[-8,4,'right'],Hamburg:[8,-6,'left'],Kandla:[8,-6,'left'],'Jebel Ali':[-8,-6,'right'],Guangzhou:[8,-6,'left'],Samarinda:[8,14,'left'],Chattogram:[6,-10,'left'],Santos:[-8,4,'right']};
 addEventListener("DOMContentLoaded",()=>{NPMap.zoom(box,cv,view,()=>requestAnimationFrame(frame));
  const port=e=>{const t=box._t,r=cv.getBoundingClientRect();return t&&Object.keys(PORT_LL).find(n=>{const q=P(n);return Math.hypot(q[0]*t.k+t.tx-(e.clientX-r.left),q[1]*t.k+t.ty-(e.clientY-r.top))<12;});};
  const ships=n=>state.shipments.map((x,i)=>[x,i]).filter(([x])=>x.oKey===n||x.dKey===n);
@@ -1302,22 +1305,34 @@ function frame(now){
   const k=s*view.z,tx=W/2+view.x+((W-1000*s)/2-W/2)*view.z,ty=H/2+view.y+(72+(H-110-520*s)/2-H/2)*view.z;box._t={k,tx,ty};g.translate(tx,ty);g.scale(k,k);
   g.strokeStyle='#3a3f45';g.lineWidth=3.6;g.lineCap='round';g.stroke(land);
   const sel=state.shipments[state.selectedShipmentIdx];
-  const list=ROUTES.map((r,i)=>[r[0],r[1],false,i]);if(sel)list.push([sel.oKey,sel.dKey,true,0]);
-  list.forEach(([a,b,on,i])=>{
-    if(!PORT_LL[a]||!PORT_LL[b])return;const q=curve(a,b);
-    const ln=window.NP_LANES&&Object.values(window.NP_LANES).find(l=>l[0][2]===a&&l[l.length-1][2]===b);
-    if(ln){if(!on&&sel&&sel.oKey===a&&sel.dKey===b)return;const pts=ln.map(c=>[(c[0]+170)*1000/350,(80-c[1])*520/136]);
-      g.strokeStyle=on?'#FFD84A':'rgba(255,255,255,.22)';g.lineWidth=(on?2.5:1)/k;g.setLineDash(on?[8/k,6/k]:[3/k,6/k]);g.lineDashOffset=on?-now/50/s:0;
-      g.beginPath();pts.forEach((c,j)=>g[j?'lineTo':'moveTo'](...c));g.stroke();g.setLineDash([]);
-      const len=pts.slice(1).map((c,j)=>Math.hypot(c[0]-pts[j][0],c[1]-pts[j][1]));
-      let dd=(on&&window.NP_F?window.NP_F.f:(now/12000+i*.17)%1)*len.reduce((x,y)=>x+y,0),j=0;while(j<len.length-1&&dd>len[j])dd-=len[j++];
-      const t=Math.min(1,dd/len[j]);g.fillStyle=on?'#FFD84A':'#fff';g.beginPath();g.arc(pts[j][0]+(pts[j+1][0]-pts[j][0])*t,pts[j][1]+(pts[j+1][1]-pts[j][1])*t,(on?6:3)/k,0,7);g.fill();return;}
-    g.strokeStyle=on?'#FFD84A':'rgba(255,255,255,.22)';g.lineWidth=(on?2.5:1)/k;g.setLineDash(on?[8/k,6/k]:[3/k,6/k]);g.lineDashOffset=on?-now/50/s:0;
-    g.beginPath();g.moveTo(...q.A);g.quadraticCurveTo(...q.c,...q.B);g.stroke();g.setLineDash([]);
-    const t=(now/(on?9000:12000)+i*.17)%1;g.fillStyle=on?'#FFD84A':'#fff';g.beginPath();g.arc(...q.at(t),(on?6:3)/k,0,7);g.fill();
+  const xy=c=>[(c[0]+170)*1000/350,(80-c[1])*520/136];
+  /* faint demo corridors, skipping the ones our shipments already use */
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1/k;g.setLineDash([3/k,6/k]);
+  ROUTES.forEach(([a,b])=>{if(!PORT_LL[a]||!PORT_LL[b]||state.shipments.some(s=>s.oKey===a&&s.dKey===b))return;const q=curve(a,b);g.beginPath();g.moveTo(...q.A);g.quadraticCurveTo(...q.c,...q.B);g.stroke();});
+  /* every shipment in its own colour; the selected one is drawn last, on top */
+  const all=state.shipments.map((s,i)=>[s,i]).sort((x,y)=>(x[0]===sel)-(y[0]===sel));
+  const boats=[];
+  all.forEach(([s,i])=>{
+    const on=s===sel,col=SHIP_COL[i%SHIP_COL.length];
+    const ln=window.NP_LANES?.[s.id]||[PORT_LL[s.oKey],PORT_LL[s.dKey]],pts=ln.map(xy);
+    g.strokeStyle=col;g.lineWidth=(on?3:1.6)/k;g.setLineDash(on?[8/k,6/k]:[]);g.lineDashOffset=on&&!still?-now/50/k:0;
+    g.beginPath();pts.forEach((c,j)=>g[j?'lineTo':'moveTo'](...c));g.stroke();g.setLineDash([]);
+    const len=pts.slice(1).map((c,j)=>Math.hypot(c[0]-pts[j][0],c[1]-pts[j][1]));
+    const f=on&&window.NP_F?.id===s.id?window.NP_F.f:s.progress/100;
+    let dd=f*len.reduce((x,y)=>x+y,0),j=0;while(j<len.length-1&&dd>len[j])dd-=len[j++];
+    const t=Math.min(1,dd/len[j]);
+    boats.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*t,pts[j][1]+(pts[j+1][1]-pts[j][1])*t,col,on]);
   });
-  g.font=`600 ${11/k}px Inter,sans-serif`;g.textAlign='center';
-  Object.keys(PORT_LL).forEach(n=>{const on=sel&&(n===sel.oKey||n===sel.dKey);g.fillStyle=on?'#FFD84A':'#BFD7EE';g.beginPath();g.arc(...P(n),(on?5:2.8)/k,0,7);g.fill();if(on){const q=P(n);g.fillText(n,q[0],q[1]-10/k);}});
+  Object.keys(PORT_LL).forEach(n=>{g.fillStyle='#6f7684';g.beginPath();g.arc(...P(n),2.4/k,0,7);g.fill();});
+  g.font=`600 ${11/k}px Inter,sans-serif`;g.lineJoin='round';
+  all.forEach(([s,i])=>{const on=s===sel;[s.oKey,s.dKey].forEach(n=>{const q=P(n),o=LABEL[n]||[0,-10,'center'];
+    g.fillStyle=SHIP_COL[i%SHIP_COL.length];g.beginPath();g.arc(...q,(on?5:3.8)/k,0,7);g.fill();
+    if(W<520&&!on)return;g.textAlign=o[2];g.strokeStyle='#16161a';g.lineWidth=3/k;g.strokeText(n,q[0]+o[0]/k,q[1]+o[1]/k);g.fillText(n,q[0]+o[0]/k,q[1]+o[1]/k);});});
+  /* vessels, numbered to match the shipment cards */
+  g.textAlign='center';g.textBaseline='middle';g.font=`700 ${10/k}px Inter,sans-serif`;
+  boats.forEach(([x,y,col,on])=>{const n=state.shipments.findIndex((s,i)=>SHIP_COL[i%SHIP_COL.length]===col)+1;
+    g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=(on?2:1)/k;g.beginPath();g.arc(x,y,(on?9:7.5)/k,0,7);g.fill();g.stroke();g.fillStyle='#101016';g.fillText(n,x,y);});
+  g.textBaseline='alphabetic';
 }
 window.ensureLogMap=window.renderLogFallback=()=>{};
 window.setActiveRoute=()=>{if(still)requestAnimationFrame(frame);};
@@ -2539,9 +2554,9 @@ html.dk{color-scheme:dark;background:#0b0c12}
 @media(prefers-reduced-motion:reduce){.btn,.prod-card,#dkBtn svg,.view.active,.modal-back .modal{animation:none!important;transition:none!important}}
 </style>
 <script>addEventListener('load',()=>setTimeout(()=>{
-const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const root=document.documentElement;
 const store=v=>{try{return v===undefined?localStorage.getItem('npDark'):localStorage.setItem('npDark',v)}catch(e){return null}};
-let on=store()===null?mq.matches:store()==='1';
+let on=store()==='1';
 /* Real dark theme: recolour the page's own CSS rules. Photos, maps and charts are left untouched. */
 const probe=document.createElement('canvas').getContext('2d');
 const parse=c=>{probe.fillStyle='#000';probe.fillStyle=c;const v=probe.fillStyle;
@@ -2597,9 +2612,26 @@ btn.onclick=()=>{const flip=()=>{on=!on;store(on?'1':'0');apply()};
  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return flip();
  const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
  document.startViewTransition(flip).ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:550,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'}))};
-mq.addEventListener('change',e=>{if(store()===null){on=e.matches;apply()}});
 const hd=document.querySelector('.site-header'),sc=()=>hd.classList.toggle('np-scrolled',scrollY>8);addEventListener('scroll',sc,{passive:true});sc();
 apply();
 },1200));</script>
+<style>#sl button:nth-child(1){box-shadow:inset 0 4px 0 #FFD84A}#sl button:nth-child(2){box-shadow:inset 0 4px 0 #4FD1C5}#sl button:nth-child(3){box-shadow:inset 0 4px 0 #FF8A65}#sl button:nth-child(4){box-shadow:inset 0 4px 0 #B794F4}</style>
+<style>.svc{padding:24px 20px 60px;max-width:1100px;margin:0 auto}.svc h2{font-size:18px;margin:28px 0 10px}.svg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}.svg-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#fff;color:#101016;border:1px solid #e3e3ec;border-radius:12px;padding:16px}.svg-grid h3{font-size:15px;margin:0}.svg-grid p{margin:0;font-size:13px;color:#5a5b68;flex:1}</style>
+<script>(function(){
+const G=[['Trust and quality',[['Quality inspection','Goods are checked before shipping, with photos and a report.'],['Sample service','Get a small sample before ordering in bulk.'],['Supplier verification','Licence, factory and past orders are checked before a verified badge.'],['Dispute support','Order records, photos and messages in one place to settle problems.']]],
+['Documents and rules',[['Document help','Prepare or check the invoice, packing list, certificate of origin and customs papers.'],['Customs duty estimator','Likely taxes before you order. An estimate only.'],['Compliance help','Guidance on food safety, leather environment and other certificates.'],['Translation','Help when buyer and supplier speak different languages.']]],
+['Shipping and storage',[['Freight and insurance booking','Compare shipping prices and insure the cargo.'],['Warehousing','Store goods near the port with partner warehouses.'],['Packing and labelling','Export packing and labels that match the destination rules.'],['Route risk alerts','Messages when war, storms or port traffic may delay cargo.','logistics'],['Delay cost warnings','A reminder before free days at the port end.','logistics']]],
+['Money',[['Payment protection','Payment released after agreed proof. Needs a licensed partner.'],['Trade finance help','Connect with banks for letters of credit. Needs a licensed partner.'],['Group buying','Combine orders to reach the minimum quantity and a better price.']]],
+['Buying and selling',[['Sourcing agent','Our team looks for a product you cannot find.','rfqs'],['Market price reports','Price trends to help decide when to buy or sell.'],['Supplier promotion','Better photos or a featured listing, clearly labelled as paid.'],['Business buyer dashboard','Past orders, repeat ordering, spending reports and reminders.','tradehub']]]];
+const names=G.flatMap(g=>g[1].map(s=>s[0]));
+const OPEN={logistics:'Open Logistics',rfqs:'Open Requirements',tradehub:'Open Trade Hub'};
+document.getElementById('svcList').innerHTML=G.map(([t,l])=>`<h2>${t}</h2><div class="svg-grid">${l.map(([n,d,tab])=>`<article><h3>${n}</h3><p>${d}</p><div><button type="button" class="btn btn-primary" data-svc="${names.indexOf(n)}">Request</button> ${tab?`<button type="button" class="btn btn-outline" data-go="${tab}">${OPEN[tab]}</button>`:''}</div></article>`).join('')}</div>`).join('');
+document.getElementById('view-services').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){switchTab(b.dataset.go);return;}const n=names[b.dataset.svc];if(!n)return;
+openModal(`<h3>Request: ${n}</h3><div class="form-field"><label for="svcC">Your email or phone</label><input id="svcC"></div><div class="form-field"><label for="svcN">What do you need?</label><textarea id="svcN" rows="3"></textarea></div><div class="modal-actions"><button type="button" class="btn btn-primary" id="svcS">Save request</button></div>`);
+document.getElementById('svcS').onclick=()=>{const c=document.getElementById('svcC').value.trim();if(!c){toast('Enter your email or phone');return;}
+try{const a=JSON.parse(localStorage.getItem('npSvc')||'[]');a.push({service:n,contact:c,note:document.getElementById('svcN').value.trim(),date:new Date().toISOString()});localStorage.setItem('npSvc',JSON.stringify(a));}catch(_){toast('Could not save on this device');return;}
+document.getElementById('modalBack').classList.remove('open');toast('Saved on this device. Not sent.');};});
+})();</script>
+<style>.main-nav .nav-tab[data-tab=services]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}</style>
 </body>
 </html>
